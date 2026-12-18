@@ -1,0 +1,103 @@
+{
+ "meta": {
+  "title": "財政指標（まるっと予算ナビ@仙台）",
+  "basis": "普通会計決算。令和8年度（予算）の指標は公式資料にないため令和7年度決算が最新",
+  "source": "決算カード（令和3〜7年度決算状況）／令和7年度普通会計決算の状況",
+  "akaji_note": "実質赤字比率・連結実質赤字比率は全年度「-％」表示（赤字でないため数値なし）→ null",
+  "population": 1059546
+ },
+ "indicators_series": [
+  {
+   "year": "令和3年度",
+   "zaiseiryoku_shisu": 0.896,
+   "keijo_shushi_hiritsu_pct": 96.6,
+   "jisshitsu_kosaihi_hiritsu_pct": 6.9,
+   "shorai_futan_hiritsu_pct": 59.1,
+   "jisshitsu_akaji_hiritsu_pct": null,
+   "renketsu_jisshitsu_akaji_hiritsu_pct": null,
+   "jisshitsu_shushi_hiritsu_pct": 2.3,
+   "kosaihi_futan_hiritsu_pct": 16.5,
+   "hyojun_zaisei_kibo_thousand_yen": 294579716,
+   "tsumitatekin_genzaiko_thousand_yen": 134765730,
+   "chiho_sai_genzaiko_thousand_yen": 765548401,
+   "saimu_futan_koui_thousand_yen": 169080109
+  },
+  {
+   "year": "令和4年度",
+   "zaiseiryoku_shisu": 0.891,
+   "keijo_shushi_hiritsu_pct": 98.7,
+   "jisshitsu_kosaihi_hiritsu_pct": 6.5,
+   "shorai_futan_hiritsu_pct": 57.5,
+   "jisshitsu_akaji_hiritsu_pct": null,
+   "renketsu_jisshitsu_akaji_hiritsu_pct": null,
+   "jisshitsu_shushi_hiritsu_pct": 1.2,
+   "kosaihi_futan_hiritsu_pct": 15.0,
+   "hyojun_zaisei_kibo_thousand_yen": 287874499,
+   "tsumitatekin_genzaiko_thousand_yen": 131467205,
+   "chiho_sai_genzaiko_thousand_yen": 762635866,
+   "saimu_futan_koui_thousand_yen": 185698304
+  },
+  {
+   "year": "令和5年度",
+   "zaiseiryoku_shisu": 0.877,
+   "keijo_shushi_hiritsu_pct": 97.0,
+   "jisshitsu_kosaihi_hiritsu_pct": 6.1,
+   "shorai_futan_hiritsu_pct": 52.3,
+   "jisshitsu_akaji_hiritsu_pct": null,
+   "renketsu_jisshitsu_akaji_hiritsu_pct": null,
+   "jisshitsu_shushi_hiritsu_pct": 1.4,
+   "kosaihi_futan_hiritsu_pct": 15.0,
+   "hyojun_zaisei_kibo_thousand_yen": 293468229,
+   "tsumitatekin_genzaiko_thousand_yen": 126807094,
+   "chiho_sai_genzaiko_thousand_yen": 759896848,
+   "saimu_futan_koui_thousand_yen": 202006418
+  },
+  {
+   "year": "令和6年度",
+   "zaiseiryoku_shisu": 0.873,
+   "keijo_shushi_hiritsu_pct": 98.8,
+   "jisshitsu_kosaihi_hiritsu_pct": 4.9,
+   "shorai_futan_hiritsu_pct": 44.6,
+   "jisshitsu_akaji_hiritsu_pct": null,
+   "renketsu_jisshitsu_akaji_hiritsu_pct": null,
+   "jisshitsu_shushi_hiritsu_pct": 1.0,
+   "kosaihi_futan_hiritsu_pct": 14.5,
+   "hyojun_zaisei_kibo_thousand_yen": 299118178,
+   "tsumitatekin_genzaiko_thousand_yen": 117619814,
+   "chiho_sai_genzaiko_thousand_yen": 757422978,
+   "saimu_futan_koui_thousand_yen": 264043316
+  },
+  {
+   "year": "令和7年度",
+   "zaiseiryoku_shisu": 0.86,
+   "keijo_shushi_hiritsu_pct": 97.9,
+   "jisshitsu_kosaihi_hiritsu_pct": 4.6,
+   "shorai_futan_hiritsu_pct": 38.6,
+   "jisshitsu_akaji_hiritsu_pct": null,
+   "renketsu_jisshitsu_akaji_hiritsu_pct": null,
+   "jisshitsu_shushi_hiritsu_pct": 0.9,
+   "kosaihi_futan_hiritsu_pct": 14.3,
+   "hyojun_zaisei_kibo_thousand_yen": 308804123,
+   "tsumitatekin_genzaiko_thousand_yen": 103664392,
+   "chiho_sai_genzaiko_thousand_yen": 755273317,
+   "saimu_futan_koui_thousand_yen": 247730465
+  }
+ ],
+ "latest_r7": {
+  "year": "令和7年度",
+  "zaiseiryoku_shisu": 0.86,
+  "keijo_shushi_hiritsu_pct": 97.9,
+  "jisshitsu_kosaihi_hiritsu_pct": 4.6,
+  "shorai_futan_hiritsu_pct": 38.6,
+  "jisshitsu_akaji_hiritsu_pct": null,
+  "renketsu_jisshitsu_akaji_hiritsu_pct": null,
+  "jisshitsu_shushi_hiritsu_pct": 0.9,
+  "kosaihi_futan_hiritsu_pct": 14.3,
+  "hyojun_zaisei_kibo_thousand_yen": 308804123,
+  "tsumitatekin_genzaiko_thousand_yen": 103664392,
+  "chiho_sai_genzaiko_thousand_yen": 755273317,
+  "saimu_futan_koui_thousand_yen": 247730465,
+  "primary_balance_oku": 4,
+  "primary_balance_note": "基礎的財政収支は令和7年度決算で4億円の黒字（令和7年度普通会計決算の状況 p.3）"
+ }
+}

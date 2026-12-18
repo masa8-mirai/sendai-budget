@@ -337,8 +337,11 @@ def main():
 
     # index.html へ埋め込み
     import re as _re
+    # 完全版データ（projects/hojo/compare/funds/fiscal）があれば一緒に埋め込む
+    names = ["rev_kan", "exp_kan", "rev_kou", "exp_kou", "rev_kikin", "population",
+             "projects", "hojo", "compare", "funds", "fiscal"]
     data = {n: json.loads((DATA / f"{n}.json").read_text(encoding="utf-8"))
-            for n in ["rev_kan", "exp_kan", "rev_kou", "exp_kou", "rev_kikin", "population"]}
+            for n in names if (DATA / f"{n}.json").exists()}
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     block = "<script>dash._load(" + json.dumps(data, ensure_ascii=False) + ");</script>"
     html = _re.sub(r"<script>dash\._load\(\{.*\}\);</script>", lambda m: block, html, flags=_re.S)

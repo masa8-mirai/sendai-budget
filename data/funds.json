@@ -1,0 +1,655 @@
+{
+ "meta": {
+  "title": "基金と財政（まるっと予算ナビ@仙台）",
+  "population": 1059546,
+  "population_basis": "住民基本台帳 1,059,546人（data/population.json）。1人あたりは全てこの人口で計算",
+  "units": "_oku=億円（公式資料の丸め値）, _thousand_yen=千円, per_capita_yen=市民1人あたり円",
+  "scope_warning": "基金残高は (A)令和8年度末見込み (B)令和7年度末決算19基金 (C)普通会計基金現在高 の3範囲があり、市債管理基金・土地開発基金・特別会計基金の含み方が違う。範囲を明記せずに比べないこと",
+  "sources": [
+   {
+    "name": "みんなの財政のミカタ 令和8年度予算版（令和8年6月）",
+    "url": "https://www.city.sendai.jp/zaiseikikaku-somu/shise/zaise/zaimu/zaise/sendaishi/kohyosho/documents/r0806minnnanozaiseinomikata.pdf"
+   },
+   {
+    "name": "令和8年度仙台市当初予算（案）の概要（令和8年1月27日）",
+    "url": "https://www.city.sendai.jp/sesakukoho/gaiyo/shichoshitsu/kaiken/2026/01/documents/r8_1teireishiryo3-1.pdf"
+   },
+   {
+    "name": "仙台市の基金（令和7年度決算の状況）",
+    "url": "https://www.city.sendai.jp/shikin/shise/zaise/zaimu/zaise/sendaishi/kikin.html"
+   },
+   {
+    "name": "決算カード（令和3〜7年度決算状況）",
+    "url": "https://www.city.sendai.jp/zaiseikikaku-somu/shise/zaise/zaimu/zaise/sendaishi/card.html"
+   },
+   {
+    "name": "令和7年度普通会計決算の状況（令和8年10月）",
+    "url": "https://www.city.sendai.jp/zaiseikikaku-somu/shise/zaise/zaimu/zaise/sendaishi/kessan/documents/r7hutuukaikeikessan_kakutei.pdf"
+   },
+   {
+    "name": "令和8年度予算説明書（歳入・歳出明細）",
+    "url": "https://www.city.sendai.jp/yosandaichi/shise/zaise/zaimu/zaise/sendaishi/yosan/r8terekai/r8-1/index/index/yosansetumei.html"
+   }
+  ]
+ },
+ "forecast_r8_end": {
+  "basis": "令和8年度末見込み（令和7年度最終予算・令和8年度当初予算における残高）",
+  "source": "みんなの財政のミカタ 令和8年度予算版 p.6",
+  "general_account_oku": 1830,
+  "special_account_oku": 128,
+  "named_funds_oku": {
+   "財政調整基金": 14,
+   "市債管理基金": 1172,
+   "高速鉄道建設基金": 401,
+   "魅力活力創出基金": 89,
+   "市庁舎整備基金": 48,
+   "公共施設保全整備基金": 41
+  },
+  "special_account_note": "国民健康保険や介護保険の財源調整を行う基金など。企業会計には基金がない（同 p.6）",
+  "fund_purposes": {
+   "市債管理基金": "市債の返済に必要な資金を計画的に積み立てている基金",
+   "高速鉄道建設基金": "地下鉄建設などのために発行した市債の返済などに備えて積み立てている基金",
+   "魅力活力創出基金": "仙台市の魅力や活力を創出する大規模事業などを円滑に進めるために積み立てている基金",
+   "市庁舎整備基金": "本庁舎建替など市庁舎の整備を図るために積み立てている基金",
+   "公共施設保全整備基金": "公共施設の長寿命化の推進や計画的な更新を図るために積み立てている基金"
+  },
+  "total_oku": 1958,
+  "named_funds": [
+   {
+    "fund": "財政調整基金",
+    "balance_oku": 14,
+    "per_capita_yen": 1321
+   },
+   {
+    "fund": "市債管理基金",
+    "balance_oku": 1172,
+    "per_capita_yen": 110613
+   },
+   {
+    "fund": "高速鉄道建設基金",
+    "balance_oku": 401,
+    "per_capita_yen": 37846
+   },
+   {
+    "fund": "魅力活力創出基金",
+    "balance_oku": 89,
+    "per_capita_yen": 8400
+   },
+   {
+    "fund": "市庁舎整備基金",
+    "balance_oku": 48,
+    "per_capita_yen": 4530
+   },
+   {
+    "fund": "公共施設保全整備基金",
+    "balance_oku": 41,
+    "per_capita_yen": 3870
+   }
+  ],
+  "other_general_funds_oku_derived": 65,
+  "other_general_note": "一般会計1,830億円から名前の挙がった6基金の合計1,765億円を引いた計算値（資料は「など」）",
+  "per_capita_yen": {
+   "general_account": 172715,
+   "special_account": 12081,
+   "total": 184796
+  }
+ },
+ "settlement_r7_end_by_fund": {
+  "basis": "令和7年度末残高（令和7年度決算の状況）。積立額・取崩額も令和7年度決算。億円単位の丸め値",
+  "source": "仙台市の基金ページ（19基金）",
+  "funds": [
+   {
+    "fund": "財政調整基金",
+    "purpose": "財源の過不足等を調整するための基金",
+    "tsumitate_oku": 26,
+    "torikuzushi_oku": 74,
+    "balance_oku": 193,
+    "torikuzushi_use": null,
+    "per_capita_yen_approx": 18215
+   },
+   {
+    "fund": "市債管理基金",
+    "purpose": "市債償還の財源を計画的に確保するための基金",
+    "tsumitate_oku": 282,
+    "torikuzushi_oku": 346,
+    "balance_oku": 1233,
+    "torikuzushi_use": "市債の償還",
+    "per_capita_yen_approx": 116371
+   },
+   {
+    "fund": "高速鉄道建設基金",
+    "purpose": "高速鉄道の建設、運営及び関連事業に必要な資金を積み立てるための基金（法人市民税法人税割（超過課税分）の2分の1に相当する額を毎年度積立）",
+    "tsumitate_oku": 27,
+    "torikuzushi_oku": 70,
+    "balance_oku": 455,
+    "torikuzushi_use": "地下鉄建設等に係る一般会計からの出資及び補助のために発行した市債の償還",
+    "per_capita_yen_approx": 42943
+   },
+   {
+    "fund": "百年の杜づくり推進基金",
+    "purpose": "市街地等の緑の保全・創出に関する施策の推進を図るための基金",
+    "tsumitate_oku": 1,
+    "torikuzushi_oku": 0,
+    "balance_oku": 10,
+    "torikuzushi_use": "ふるさとの杜再生、公園整備",
+    "per_capita_yen_approx": 944
+   },
+   {
+    "fund": "環境保全基金",
+    "purpose": "地域に根ざした環境保全活動を展開するための基金",
+    "tsumitate_oku": 0,
+    "torikuzushi_oku": 1,
+    "balance_oku": 2,
+    "torikuzushi_use": "環境保全、環境教育・学習",
+    "per_capita_yen_approx": 189
+   },
+   {
+    "fund": "福祉基金",
+    "purpose": "福祉事業の推進を図るための基金",
+    "tsumitate_oku": 2,
+    "torikuzushi_oku": 0,
+    "balance_oku": 7,
+    "torikuzushi_use": "児童館整備、子育て支援",
+    "per_capita_yen_approx": 661
+   },
+   {
+    "fund": "文化振興基金",
+    "purpose": "文化施設の整備及び文化活動の推進を図るための基金",
+    "tsumitate_oku": 0,
+    "torikuzushi_oku": 8,
+    "balance_oku": 3,
+    "torikuzushi_use": "音楽文化・文化芸術の振興",
+    "per_capita_yen_approx": 283
+   },
+   {
+    "fund": "仙台城史跡整備基金",
+    "purpose": "仙台城の史跡の保存及び活用の推進を図るための基金",
+    "tsumitate_oku": 3,
+    "torikuzushi_oku": 0,
+    "balance_oku": 8,
+    "torikuzushi_use": "仙台城史跡整備",
+    "per_capita_yen_approx": 755
+   },
+   {
+    "fund": "震災復興基金",
+    "purpose": "東日本大震災からの復興に関する事業の推進を図るための基金",
+    "tsumitate_oku": 1,
+    "torikuzushi_oku": 6,
+    "balance_oku": 31,
+    "torikuzushi_use": "東部地域移転跡地利活用推進",
+    "per_capita_yen_approx": 2926
+   },
+   {
+    "fund": "公共施設保全整備基金",
+    "purpose": "公共施設の長寿命化に関する事業の推進及び計画的な更新を図るための基金（事業所税の2分の1に相当する額を毎年度積立）※1",
+    "tsumitate_oku": 30,
+    "torikuzushi_oku": 63,
+    "balance_oku": 60,
+    "torikuzushi_use": "学校施設整備",
+    "per_capita_yen_approx": 5663
+   },
+   {
+    "fund": "中小企業活性化基金",
+    "purpose": "中小企業の活性化に関する事業の推進を図るための基金",
+    "tsumitate_oku": 0,
+    "torikuzushi_oku": 9,
+    "balance_oku": 10,
+    "torikuzushi_use": "中核企業輩出支援・促進、起業支援",
+    "per_capita_yen_approx": 944
+   },
+   {
+    "fund": "市庁舎整備基金",
+    "purpose": "市庁舎の整備を図るための基金",
+    "tsumitate_oku": 11,
+    "torikuzushi_oku": 22,
+    "balance_oku": 130,
+    "torikuzushi_use": "本庁舎建替",
+    "per_capita_yen_approx": 12269
+   },
+   {
+    "fund": "奨学金返還支援基金",
+    "purpose": "本市産業を担う人材の確保・人材定着促進を目的として行う奨学金の返還を支援するための基金",
+    "tsumitate_oku": 0,
+    "torikuzushi_oku": 1,
+    "balance_oku": 1,
+    "torikuzushi_use": "奨学金の返還支援",
+    "per_capita_yen_approx": 94
+   },
+   {
+    "fund": "災害救助基金",
+    "purpose": "災害救助法の規定による救助に必要な資金を積み立てるための基金",
+    "tsumitate_oku": 0,
+    "torikuzushi_oku": null,
+    "balance_oku": 7,
+    "torikuzushi_use": null,
+    "per_capita_yen_approx": 661
+   },
+   {
+    "fund": "仙台市職員退職手当基金",
+    "purpose": "退職手当の支給に要する資金を積み立てるための基金",
+    "tsumitate_oku": 43,
+    "torikuzushi_oku": null,
+    "balance_oku": 43,
+    "torikuzushi_use": null,
+    "per_capita_yen_approx": 4058
+   },
+   {
+    "fund": "宿泊税基金",
+    "purpose": "交流人口の拡大を図る施策の推進を図るための基金（宿泊税に相当する額を毎年度積立）",
+    "tsumitate_oku": 1,
+    "torikuzushi_oku": 1,
+    "balance_oku": null,
+    "torikuzushi_use": "宿泊・連泊を促進するための誘客強化",
+    "per_capita_yen_approx": null
+   },
+   {
+    "fund": "土地開発基金",
+    "purpose": "公共用地などをあらかじめ取得するための基金",
+    "tsumitate_oku": 1,
+    "torikuzushi_oku": null,
+    "balance_oku": 187,
+    "torikuzushi_use": null,
+    "per_capita_yen_approx": 17649
+   },
+   {
+    "fund": "国民健康保険事業財政調整基金",
+    "purpose": "国民健康保険事業の財政調整のための基金",
+    "tsumitate_oku": 3,
+    "torikuzushi_oku": 7,
+    "balance_oku": 5,
+    "torikuzushi_use": null,
+    "per_capita_yen_approx": 472
+   },
+   {
+    "fund": "介護保険事業財政調整基金",
+    "purpose": "介護保険事業の財政調整のための基金",
+    "tsumitate_oku": 8,
+    "torikuzushi_oku": 11,
+    "balance_oku": 67,
+    "torikuzushi_use": null,
+    "per_capita_yen_approx": 6323
+   }
+  ],
+  "total_oku_sum_of_rounded": 2452,
+  "special_account_funds_oku": 72,
+  "note": "宿泊税基金の年度末残高は空欄（積立1・取崩1億円）。合計は丸め値の単純合計で公式の合計値ではない"
+ },
+ "ordinary_account_fund_series": {
+  "basis": "普通会計・年度末基金現在高（積立金現在高）。土地開発基金を含まず、市債管理基金の全額は含まない",
+  "source": "決算カード（合計・千円）／令和7年度普通会計決算の状況 p.8 図7（内訳・億円）",
+  "series": [
+   {
+    "year": "令和3年度",
+    "kikin_total_thousand_yen": 134765730,
+    "kikin_zaicho_oku": 302,
+    "kikin_gensai_oku": 92,
+    "kikin_tokutei_oku": 954,
+    "per_capita_yen": 127192
+   },
+   {
+    "year": "令和4年度",
+    "kikin_total_thousand_yen": 131467205,
+    "kikin_zaicho_oku": 273,
+    "kikin_gensai_oku": 91,
+    "kikin_tokutei_oku": 951,
+    "per_capita_yen": 124079
+   },
+   {
+    "year": "令和5年度",
+    "kikin_total_thousand_yen": 126807094,
+    "kikin_zaicho_oku": 256,
+    "kikin_gensai_oku": 99,
+    "kikin_tokutei_oku": 913,
+    "per_capita_yen": 119681
+   },
+   {
+    "year": "令和6年度",
+    "kikin_total_thousand_yen": 117619814,
+    "kikin_zaicho_oku": 241,
+    "kikin_gensai_oku": 106,
+    "kikin_tokutei_oku": 829,
+    "per_capita_yen": 111010
+   },
+   {
+    "year": "令和7年度",
+    "kikin_total_thousand_yen": 103664392,
+    "kikin_zaicho_oku": 193,
+    "kikin_gensai_oku": 77,
+    "kikin_tokutei_oku": 767,
+    "per_capita_yen": 97839
+   }
+  ],
+  "note": "減債基金（令和7年度末77億円）は市債管理基金残高（同1,233億円）とは別集計で同額ではない"
+ },
+ "flows_r8_initial_budget": {
+  "basis": "令和8年度一般会計当初予算（千円）",
+  "kurinyuukin": {
+   "source": "令和8年度予算説明書・歳入明細（data/rev_kikin.json と同一）",
+   "total_thousand_yen": 70738166,
+   "from_funds_thousand_yen": 70307567,
+   "from_special_accounts_thousand_yen": 430599,
+   "by_item": [
+    {
+     "fund": "財政調整基金",
+     "amount": 17365066,
+     "prev": 21117799
+    },
+    {
+     "fund": "土地開発基金",
+     "amount": 10000000,
+     "prev": 0
+    },
+    {
+     "fund": "高速鉄道建設基金",
+     "amount": 7666750,
+     "prev": 7679204
+    },
+    {
+     "fund": "市債管理基金",
+     "amount": 14900000,
+     "prev": 6700000
+    },
+    {
+     "fund": "文化振興基金",
+     "amount": 53169,
+     "prev": 899780
+    },
+    {
+     "fund": "福祉基金",
+     "amount": 191540,
+     "prev": 107312
+    },
+    {
+     "fund": "環境保全基金",
+     "amount": 68626,
+     "prev": 120674
+    },
+    {
+     "fund": "百年の杜づくり推進基金",
+     "amount": 49126,
+     "prev": 29218
+    },
+    {
+     "fund": "仙台城史跡整備基金",
+     "amount": 56331,
+     "prev": 34754
+    },
+    {
+     "fund": "震災復興基金",
+     "amount": 662888,
+     "prev": 726534
+    },
+    {
+     "fund": "公共施設保全整備基金",
+     "amount": 3998025,
+     "prev": 7804900
+    },
+    {
+     "fund": "中小企業活性化基金",
+     "amount": 660925,
+     "prev": 1028891
+    },
+    {
+     "fund": "市庁舎整備基金",
+     "amount": 7621806,
+     "prev": 3879361
+    },
+    {
+     "fund": "奨学金返還支援基金",
+     "amount": 24750,
+     "prev": 25650
+    },
+    {
+     "fund": "職員退職手当基金",
+     "amount": 4794000,
+     "prev": 0
+    },
+    {
+     "fund": "宿泊税基金",
+     "amount": 1079000,
+     "prev": 311000
+    },
+    {
+     "fund": "魅力活力創出基金",
+     "amount": 1115565,
+     "prev": 0
+    },
+    {
+     "fund": "都市改造事業特別会計繰入金",
+     "amount": 3063,
+     "prev": 3498
+    },
+    {
+     "fund": "母子父子寡婦福祉資金貸付事業特別会計繰入金",
+     "amount": 3905,
+     "prev": 12822
+    },
+    {
+     "fund": "介護保険事業特別会計繰入金",
+     "amount": 423631,
+     "prev": 391618
+    }
+   ]
+  },
+  "tsumitatekin": {
+   "source": "令和8年度予算説明書・歳出明細 節24「積立金」",
+   "total_thousand_yen": 23054083,
+   "by_fund_thousand_yen": {
+    "財政調整基金": 3586379,
+    "高速鉄道建設基金": 3004000,
+    "市債管理基金": 1243000,
+    "震災復興基金": 102080,
+    "公共施設保全整備基金": 3082000,
+    "市庁舎整備基金": 499000,
+    "災害救助基金": 11000,
+    "職員退職手当基金": 29000,
+    "魅力活力創出基金": 10000000,
+    "文化振興基金": 17005,
+    "福祉基金": 330802,
+    "環境保全基金": 14247,
+    "中小企業活性化基金": 19000,
+    "奨学金返還支援基金": 10809,
+    "宿泊税基金": 1079000,
+    "百年の杜づくり推進基金": 21761,
+    "仙台城史跡整備基金": 5000
+   },
+   "note": "魅力活力創出基金への積立100億円は土地開発基金繰入金100億円を充当（歳入明細の説明）。このほか公債管理特別会計で将来の元金支払のための積立金272億円（ミカタ p.12、億円）",
+   "kosai_kanri_special_account_tsumitate_oku": 272
+  },
+  "shisai_kanri_kikin_borrowing_thousand_yen": 13000000,
+  "shisai_kanri_kikin_borrowing_note": "市債管理基金借入金130億円（諸収入。当初予算概要 p.24「特例的な対策」）。繰入金の市債管理基金149億円とは別",
+  "financing_measures_oku": {
+   "財政調整基金取崩（保有株式売却益を除く）": 149,
+   "その他基金取崩": 86,
+   "行政改革推進債発行": 20,
+   "保有株式売却益": 20,
+   "市債管理基金借入金（特例的な対策）": 130,
+   "合計": 405
+  },
+  "financing_measures_source": "令和8年度当初予算（案）の概要 p.24（財源不足額405億円への対応）"
+ },
+ "debt": {
+  "forecast_r8_end_ordinary": {
+   "basis": "令和8年度末見込み・普通会計（予算ベース）",
+   "source": "みんなの財政のミカタ p.5",
+   "total_oku": 8021,
+   "tsujo_oku": 5833,
+   "tokubetsu_oku": 2188,
+   "per_capita_yen": 757022,
+   "prev_year_forecast_oku": 7771,
+   "note": "通常債=臨時財政対策債等を除く市債。特別債=臨時財政対策債等"
+  },
+  "ordinary_account_series": {
+   "basis": "普通会計・年度末市債現在高（決算）",
+   "source": "決算カード（合計・千円）／令和7年度普通会計決算の状況 p.4 表1（通常債・百万円）",
+   "series": [
+    {
+     "year": "令和3年度",
+     "total_thousand_yen": 765548401,
+     "tsujo_million_yen": 476533,
+     "per_capita_yen": 722525
+    },
+    {
+     "year": "令和4年度",
+     "total_thousand_yen": 762635866,
+     "tsujo_million_yen": 477097,
+     "per_capita_yen": 719776
+    },
+    {
+     "year": "令和5年度",
+     "total_thousand_yen": 759896848,
+     "tsujo_million_yen": 484043,
+     "per_capita_yen": 717191
+    },
+    {
+     "year": "令和6年度",
+     "total_thousand_yen": 757422978,
+     "tsujo_million_yen": 497306,
+     "per_capita_yen": 714856
+    },
+    {
+     "year": "令和7年度",
+     "total_thousand_yen": 755273317,
+     "tsujo_million_yen": 515937,
+     "per_capita_yen": 712827
+    }
+   ]
+  },
+  "mikata_chart_series_oku": {
+   "basis": "普通会計・年度末市債残高（億円）。令和7・8年度は予算ベース見込み、令和11年度以降は機械的な試算",
+   "source": "みんなの財政のミカタ p.5 グラフ",
+   "series": [
+    {
+     "year": "平成13年度",
+     "total_oku": 6774,
+     "tsujo_oku": 6218,
+     "tokubetsu_oku": 556,
+     "kind": "決算"
+    },
+    {
+     "year": "平成16年度",
+     "total_oku": 7132,
+     "tsujo_oku": 5967,
+     "tokubetsu_oku": 1165,
+     "kind": "決算"
+    },
+    {
+     "year": "平成19年度",
+     "total_oku": 7024,
+     "tsujo_oku": 5569,
+     "tokubetsu_oku": 1455,
+     "kind": "決算"
+    },
+    {
+     "year": "平成22年度",
+     "total_oku": 7172,
+     "tsujo_oku": 5396,
+     "tokubetsu_oku": 1776,
+     "kind": "決算"
+    },
+    {
+     "year": "平成25年度",
+     "total_oku": 7619,
+     "tsujo_oku": 5317,
+     "tokubetsu_oku": 2302,
+     "kind": "決算"
+    },
+    {
+     "year": "平成28年度",
+     "total_oku": 7731,
+     "tsujo_oku": 5196,
+     "tokubetsu_oku": 2535,
+     "kind": "決算"
+    },
+    {
+     "year": "令和元年度",
+     "total_oku": 7652,
+     "tsujo_oku": 4857,
+     "tokubetsu_oku": 2795,
+     "kind": "決算"
+    },
+    {
+     "year": "令和4年度",
+     "total_oku": 7626,
+     "tsujo_oku": 4771,
+     "tokubetsu_oku": 2855,
+     "kind": "決算"
+    },
+    {
+     "year": "令和6年度",
+     "total_oku": 7574,
+     "tsujo_oku": 4973,
+     "tokubetsu_oku": 2601,
+     "kind": "決算"
+    },
+    {
+     "year": "令和7年度",
+     "total_oku": 7771,
+     "tsujo_oku": 5377,
+     "tokubetsu_oku": 2394,
+     "kind": "見込み（予算ベース）"
+    },
+    {
+     "year": "令和8年度",
+     "total_oku": 8021,
+     "tsujo_oku": 5833,
+     "tokubetsu_oku": 2188,
+     "kind": "見込み（予算ベース）"
+    },
+    {
+     "year": "令和11年度",
+     "total_oku": 8566,
+     "tsujo_oku": 6982,
+     "tokubetsu_oku": 1584,
+     "kind": "見込み（機械的な試算）"
+    },
+    {
+     "year": "令和15年度",
+     "total_oku": 8601,
+     "tsujo_oku": 7701,
+     "tokubetsu_oku": 900,
+     "kind": "見込み（機械的な試算）"
+    },
+    {
+     "year": "令和18年度",
+     "total_oku": 8291,
+     "tsujo_oku": 7720,
+     "tokubetsu_oku": 571,
+     "kind": "見込み（機械的な試算）"
+    }
+   ]
+  },
+  "by_account_r7_end": {
+   "basis": "令和7年度末現在（令和8年3月31日現在）",
+   "source": "みんなの財政のミカタ 令和8年度予算版 資料編 p.19-20",
+   "debt_by_account_thousand_yen": {
+    "一般会計": 846735814,
+    "特別会計": 26370958,
+    "企業会計": 372736554,
+    "合計": 1245843326
+   },
+   "general_account_debt_purpose_thousand_yen": {
+    "総務債": 16532006,
+    "市民債": 51745458,
+    "健康福祉債": 34494595,
+    "環境債": 18519562,
+    "経済債": 5727442,
+    "土木債": 239013598,
+    "消防債": 12727210,
+    "教育債": 96001264,
+    "高速鉄道事業債": 78725918,
+    "水道事業債": 5702973,
+    "災害復旧債": 7805823,
+    "減税補てん債": 13720100,
+    "臨時税収補てん債": 263000,
+    "臨時財政対策債": 259635461,
+    "減収補てん債": 6121404
+   },
+   "fund_property_thousand_yen": 267011267,
+   "fund_property_note": "財産としての基金額（19基金）。残高見込み・決算の基金現在高とは範囲が異なるため headline には使わない",
+   "per_capita_yen_general_account": 799150,
+   "per_capita_yen_total": 1175828,
+   "note": "普通会計決算の市債現在高7,553億円（令和7年度末）とは範囲・時点が異なる"
+  }
+ }
+}

@@ -31,8 +31,8 @@ def main():
         ['rev_kan', 'rev_kou', 'exp_kan', 'exp_kou', 'rev_kikin', 'population'])
     checks = []
 
-    def add(label, ok, n, detail=''):
-        checks.append({'group': '令和8年度 当初予算（一般会計）',
+    def add(label, ok, n, detail='', group='令和8年度 当初予算（一般会計）'):
+        checks.append({'group': group,
                        'label': label, 'ok': bool(ok), 'n': n, 'detail': detail})
 
     s = sum(r['amount'] for r in rk)
@@ -90,6 +90,79 @@ def main():
                     == sum(r['sonota'] for r in ek))
     add('お金の流れ（左→まん中）の推計分を含め、財源区分の合計と一致', flows_ok, 1,
         f'その他の収入のうち一般財源は{other_g:,}千円（推計）')
+
+    # --- 完全版データ（事業一覧・補助金等・他市比較・基金と財政）---
+    proj, hojo, cmp_, funds, fiscal = (load(n) for n in
+        ['projects', 'hojo', 'compare', 'funds', 'fiscal'])
+    G2 = '事業一覧・補助金等（令和8年度 当初予算）'
+    s = sum(r['amount'] for r in proj)
+    add('事業一覧の合計＝予算書の総額（カバー率100%）', s == TOTAL, len(proj),
+        f'{len(proj):,}件 {s:,}千円', G2)
+    pk = defaultdict(int)
+    for r in proj:
+        pk[r['kan']] += r['amount']
+    ok = [r for r in ek if pk[r['kan']] == r['amount']]
+    add('事業一覧は款ごとに款の額と一致', len(ok) == len(ek), len(ek),
+        f"{len(ok)}/{len(ek)}", G2)
+    add('事業一覧に負の金額・空の事業名がない',
+        all(r['amount'] >= 0 and r['name'] for r in proj), len(proj), '', G2)
+    s = sum(r['amount'] for r in hojo)
+    kinds = defaultdict(int)
+    for r in hojo:
+        kinds[r['kind']] += 1
+    add('補助金等一覧は名称ベース抽出（節18の全内訳ではない）',
+        0 < s < TOTAL and all(r['amount'] > 0 for r in hojo), len(hojo),
+        f"{len(hojo)}件 {s:,}千円（" + '・'.join(f'{k}{v}件' for k, v in kinds.items()) + '）', G2)
+
+    G3 = '他市との比較（令和6年度決算・普通会計）'
+    codes = list(cmp_['names'].keys())
+    add('政令指定都市20市すべて収録（同一年度・同一基準）',
+        len(codes) == 20 and cmp_['meta']['year'] == 'R6', 20,
+        cmp_['meta']['year_label'] + '・' + cmp_['meta']['basis'][:20] + '…', G3)
+    pc_ok = 0
+    for code in codes:
+        r = cmp_['series'][code]['R6']
+        if abs(r['saishutsu_pc'] - r['saishutsu'] * 1000 / r['pop']) <= 1:
+            pc_ok += 1
+    add('1人あたり歳出＝歳出総額÷人口（全20市）', pc_ok == 20, 20, f'{pc_ok}/20', G3)
+    sd = cmp_['series'][cmp_['sendai']]['R6']
+    add('仙台市の歳入・歳出が令和6年度決算カードと一致',
+        sd['sainyu'] == 624_902_682 and sd['saishutsu'] == 616_736_747, 1,
+        f"歳入{sd['sainyu']:,}千円・歳出{sd['saishutsu']:,}千円", G3)
+    add('基金残高＝財政調整＋減債＋その他特定目的（全20市）',
+        all(cmp_['series'][c]['R6']['kikin_total'] ==
+            cmp_['series'][c]['R6']['kikin_zaicho'] + cmp_['series'][c]['R6']['kikin_gensai']
+            + cmp_['series'][c]['R6']['kikin_tokutei'] for c in codes), 20, '20/20', G3)
+
+    G4 = '基金と財政'
+    fc = funds['forecast_r8_end']
+    named = sum(f['balance_oku'] for f in fc['named_funds'])
+    add('令和8年度末見込みの基金残高（一般会計1,830億円＝名前の挙がった6基金＋その他）',
+        named + fc['other_general_funds_oku_derived'] == fc['general_account_oku'] == 1830,
+        6, f"6基金{named:,}億円＋その他{fc['other_general_funds_oku_derived']}億円（計算値）", G4)
+    add('財政調整基金の令和8年度末見込みは14億円、市債管理基金は1,172億円',
+        fc['named_funds_oku']['財政調整基金'] == 14
+        and fc['named_funds_oku']['市債管理基金'] == 1172, 2,
+        'みんなの財政のミカタ 令和8年度予算版 p.6', G4)
+    fl = funds['flows_r8_initial_budget']['kurinyuukin']
+    add('令和8年度当初予算の繰入金が歳入明細と一致',
+        fl['total_thousand_yen'] == kuri
+        and fl['from_funds_thousand_yen'] + fl['from_special_accounts_thousand_yen'] == kuri,
+        1, f"{fl['total_thousand_yen']:,}千円", G4)
+    ser = funds['ordinary_account_fund_series']['series']
+    add('普通会計の基金現在高（令和7年度末1,037億円、令和3〜7年度の推移）',
+        len(ser) == 5 and ser[-1]['kikin_total_thousand_yen'] == 103_664_392,
+        5, '土地開発基金を含まず、市債管理基金の全額は含まない', G4)
+    debt = funds['debt']['forecast_r8_end_ordinary']
+    add('市債残高の令和8年度末見込み8,021億円＝通常債＋特別債',
+        debt['tsujo_oku'] + debt['tokubetsu_oku'] == debt['total_oku'] == 8021,
+        1, f"通常債{debt['tsujo_oku']:,}億円＋特別債{debt['tokubetsu_oku']:,}億円", G4)
+    lat = fiscal['latest_r7']
+    add('財政指標の最新は令和7年度決算（財政力指数0.860・経常収支比率97.9%）',
+        lat['zaiseiryoku_shisu'] == 0.86 and lat['keijo_shushi_hiritsu_pct'] == 97.9
+        and len(fiscal['indicators_series']) == 5, 5,
+        '実質公債費比率4.6%・将来負担比率38.6%', G4)
+
 
     out = {'checks': checks}
     (D / 'checks.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
