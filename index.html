@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>まるっと予算ナビ@仙台｜仙台市 令和8年度予算（β版・非公式）</title>
+<meta name="description" content="仙台市の令和8年度一般会計当初予算（7,306億円）が、どこから入り何に使われるかを図で見られる非公式ページ（最小版）。数字は仙台市の公開資料から作成。">
+<meta property="og:title" content="まるっと予算ナビ@仙台｜仙台市 令和8年度予算（β版・非公式）">
+<meta property="og:description" content="仙台市の公開資料から個人が作成した非公式ページです。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://masa8-mirai.github.io/sendai-budget/">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#2aa693">
+<style>
+/*
+ * デザイン：チームみらい デザインシステム v0.3（Webアプリ向け）のトークンに合わせています。
+ * 単一HTML・Tailwind なしの構成なので、SKILL.md §13 の例外と同じく「トークン名と意味だけ揃える」方針。
+ * レイアウトは references/11-page-templates.md §2「ダッシュボード（marumie 風）」がベース。
+ */
+:root {
+  color-scheme: light;
+  /* --- チームみらい トークン（SKILL.md §5） --- */
+  --mirai-primary: #2aa693;
+  --mirai-primary-accent: #0f8472;
+  --mirai-gradient: linear-gradient(to bottom right, #64d8c6, #bcecd3);
+  --mirai-bg-dashboard: linear-gradient(135deg, #e2f6f3 0%, #eef6e2 100%); /* marumie の --background */
+  --mirai-card: #ffffff;
+  --mirai-text: #1f2937;
+  --mirai-text-muted: #6b7280; /* marumie text-muted。#8E8E93 は白背景で小さい文字のコントラストが足りないため */
+  --mirai-border: #d2d2d2;
+  --mirai-surface: #f7f4ee; /* warm gray */
+  --mirai-highlight: #f4ff5f;
+  --mirai-danger: #dc2626;
+  --mirai-focus: rgba(42, 166, 147, 0.4);
+  /* --- 財源区分の色（サンキー図・凡例・内訳バー） --- */
+  --km-c0: #2aa693; /* 一般財源：ブランドのティール */
+  --km-c1: #4f566b; /* 国・県の補助金など：marumie の TOTAL 色 */
+  --km-c2: #dc2626; /* 市債：marumie の支出色 */
+  --km-c3: #9ca3af; /* その他の特定財源 */
+  /* --- 描画スクリプトが参照する名前（中身は上のトークン） --- */
+  --km-font: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --color-fg: var(--mirai-text);
+  --color-fg-muted: var(--mirai-text-muted);
+  --color-ok: var(--mirai-primary-accent);
+  --color-bad: var(--mirai-danger);
+  --cds-chart-muted: #d1d5db;
+  --cds-chart-axis: #9ca3af;
+  --km-focus: #4f566b; /* 比べるタブで選んだ市町の線 */
+}
+html { scroll-padding-top: 96px; }
+body { margin: 0; min-height: 100vh; background: var(--mirai-bg-dashboard); color: var(--mirai-text); font-family: var(--km-font); -webkit-font-smoothing: antialiased; }
+#dash-root { box-sizing: border-box; padding: 0 0 env(safe-area-inset-bottom, 0px); }
+#dash-root *, #dash-root *::before, #dash-root *::after { box-sizing: border-box; }
+.km { font-size: 15px; line-height: 1.875; font-weight: 400; max-width: 72rem; margin: 0 auto; padding: 0 16px 48px; }
+.km a { color: var(--mirai-primary-accent); text-underline-offset: 3px; }
+.km :focus-visible { outline: 2px solid var(--mirai-focus); outline-offset: 2px; border-radius: 6px; }
+
+/* 固定ヘッダー（11-page-templates §6：白い rounded box の浮島） */
+.km-top { position: sticky; top: 0; z-index: 40; padding: max(12px, env(safe-area-inset-top, 0px)) 0 12px; }
+.km-top-inner { background: var(--mirai-card); border-radius: 20px; padding: 10px 16px; display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.km-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--mirai-text); white-space: nowrap; }
+.km-badge { display: inline-flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 500; line-height: 22px; color: var(--mirai-text); background: var(--mirai-highlight); border-radius: 20px; }
+.km-tabs { display: flex; gap: 6px; flex-wrap: nowrap; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.km-tabs::-webkit-scrollbar { display: none; }
+.km-tab { white-space: nowrap; flex: none; }
+@media (max-width: 40rem) { .km-top-inner { padding: 10px 12px; gap: 8px; } .km-tabs { margin: 0 -4px; width: calc(100% + 8px); } }
+.km-tab { font: inherit; font-size: 14px; font-weight: 700; color: var(--mirai-text); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 4px 14px; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.km-tab:hover { background: var(--mirai-surface); }
+.km-tab[aria-selected="true"] { background: var(--mirai-gradient); border-color: #000; }
+
+/* ページヘッダー（ダッシュボードは Hero なし：タイトル + メタ） */
+.km-head { padding: 24px 4px 20px; }
+.km h1 { font-size: 28px; line-height: 1.4; font-weight: 700; letter-spacing: normal; margin: 0 0 4px; }
+.km-meta { font-size: 14px; font-weight: 500; color: var(--mirai-text-muted); margin: 0; }
+.km-lead { margin: 12px 0 16px; max-width: 52rem; font-weight: 500; }
+.km .km-lead b, .km .km-num b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.km-disclaimer { background: var(--mirai-card); border: 1px solid var(--mirai-border); border-radius: 16px; padding: 12px 16px; font-size: 13px; line-height: 1.8; color: var(--mirai-text-muted); }
+.km-disclaimer strong { color: var(--mirai-text); font-weight: 700; }
+
+.km h2 { font-size: 18px; font-weight: 700; line-height: 1.5; margin: 0 0 6px; }
+.km-note { font-size: 13px; line-height: 1.8; color: var(--mirai-text-muted); font-weight: 500; margin: 0 0 12px; }
+
+/* カード（marumie の MainColumnCard：白 + rounded 24px + 厚めの余白、影なし） */
+.km-card { background: var(--mirai-card); border-radius: 24px; padding: 28px 18px; min-width: 0; }
+@media (min-width: 640px) { .km-card { padding: 32px; } }
+.km-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px; margin-bottom: 16px; }
+.km-stat { padding: 24px; }
+.km-stat .k { font-size: 14px; font-weight: 500; color: var(--mirai-text-muted); }
+.km-stat .v { font-size: 30px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.km-stat .v small { font-size: 15px; font-weight: 700; margin-left: 2px; }
+.km-stat .s { font-size: 13px; font-weight: 500; color: var(--mirai-text-muted); }
+@media (max-width: 40rem) { .km-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .km-stat { padding: 16px; border-radius: 20px; } .km-stat .k { font-size: 12px; line-height: 1.6; } .km-stat .v { font-size: 24px; } .km-stat .s { font-size: 12px; line-height: 1.6; } }
+
+.km-flowgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); gap: 16px; align-items: start; margin-bottom: 16px; }
+@media (max-width: 62rem) { .km-flowgrid { grid-template-columns: minmax(0, 1fr); } }
+.km-scroll { overflow-x: auto; }
+.km-sankey { position: relative; min-height: 560px; width: 100%; }
+.km-sankey svg { display: block; max-width: none; }
+.km-swipe { display: none; font-size: 12px; font-weight: 500; color: var(--mirai-text-muted); margin: 0 0 6px; }
+@media (max-width: 44rem) { .km-swipe { display: block; } }
+.km-sankey .node { cursor: pointer; }
+.km-sankey .node:focus-visible { outline: none; }
+.km-sankey .node:focus-visible rect { stroke: var(--mirai-text); stroke-width: 2px; }
+.km-sankey .lbl { font-size: 12px; font-weight: 500; fill: var(--mirai-text); font-family: var(--km-font); }
+.km-sankey .lbl .amt { fill: var(--mirai-text-muted); font-weight: 400; }
+.km-sankey .mid { paint-order: stroke; stroke: var(--mirai-card); stroke-width: 4px; stroke-linejoin: round; font-weight: 700; }
+.km-sankey .link { transition: fill-opacity .2s; }
+.km-tip { position: absolute; pointer-events: none; background: var(--mirai-card); border: 1px solid var(--mirai-border); border-radius: 12px; box-shadow: 0 2px 8px rgba(31, 41, 55, .08); padding: 6px 10px; font-size: 13px; line-height: 1.6; max-width: 16rem; z-index: 2; }
+.km-tip .t { color: var(--mirai-text-muted); }
+.km-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; font-weight: 500; color: var(--mirai-text-muted); margin-top: 12px; }
+.km-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+.km-legend .dash { display: inline-block; width: 16px; border-top: 2px dashed var(--mirai-text-muted); margin-right: 6px; vertical-align: 4px; }
+
+/* セカンダリボタン：白ピル + 黒 1px ボーダー（Button variant="outline"） */
+.km-btn { font: inherit; font-size: 13px; font-weight: 700; background: var(--mirai-card); color: var(--mirai-text); border: 1px solid #000; border-radius: 999px; padding: 4px 16px; cursor: pointer; transition: background-color .2s; }
+.km-btn:hover { background: var(--mirai-surface); }
+
+.km-panel { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow: auto; }
+.km-panel .eyebrow { font-size: 12px; font-weight: 700; color: var(--mirai-primary-accent); }
+.km-panel h2 { margin-bottom: 0; }
+.km-panel .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.km-panel h3 { font-size: 15px; font-weight: 700; margin: 20px 0 6px; }
+.km-panel p { margin: 6px 0; font-size: 14px; }
+.km-rows { list-style: none; margin: 0; padding: 0; }
+.km-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid #ececec; font-size: 13px; line-height: 1.6; }
+.km-rows li .n { overflow-wrap: anywhere; }
+.km-rows li .a { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; font-weight: 500; }
+.km-rows li .bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--cds-chart-muted); }
+.km-stack { display: flex; height: 12px; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+.km-up { color: var(--mirai-primary-accent); font-weight: 700; } .km-down { color: var(--mirai-danger); font-weight: 700; }
+
+.km-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 16px; }
+.km-diff { position: relative; width: 100%; min-height: 200px; }
+.km-diff text { font-size: 12px; font-weight: 500; fill: var(--mirai-text); font-family: var(--km-font); }
+.km-diff .muted { fill: var(--mirai-text-muted); }
+
+
+.km-about { max-width: 48rem; }
+.km-about h2 { margin-top: 28px; }
+.km-about h2:first-child { margin-top: 0; }
+.km-about dt { font-weight: 700; margin-top: 10px; }
+.km-about dd { margin: 0 0 0 1em; }
+.km-about li { margin-bottom: 6px; }
+
+/* フッター（SKILL.md §7：dark gray + 白文字） */
+.km-foot { background: var(--mirai-text); color: #fff; font-size: 13px; line-height: 1.8; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.km-foot > div { max-width: 72rem; margin: 0 auto; }
+.km-foot a { color: #fff; }
+.km [hidden] { display: none !important; }
+
+/* わたしの税金 */
+.km-zei { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 52rem) { .km-zei { grid-template-columns: minmax(0, 1fr); } }
+.km-form { display: grid; gap: 14px; }
+.km-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+.km-form .hint { font-size: 12px; font-weight: 500; color: var(--mirai-text-muted); line-height: 1.6; }
+.km-form input, .km-form select { font: inherit; font-size: 16px; height: 42px; padding: 0 14px; border: 1px solid var(--mirai-border); border-radius: 12px; background: var(--mirai-card); color: var(--mirai-text); width: 100%; font-variant-numeric: tabular-nums; }
+.km-form .unit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.km-form .unit span { font-weight: 500; font-size: 14px; }
+.km-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.km-form legend { font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 4px; }
+.km-form .row { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.km-form .row select { height: 36px; font-size: 15px; padding: 0 10px; }
+.km-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.km-presets .km-btn { font-size: 12px; padding: 2px 12px; white-space: nowrap; }
+.km-presets .lbl { width: 100%; font-size: 12px; font-weight: 700; color: var(--mirai-text-muted); }
+.km-zres .total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 12px; border-bottom: 1px solid #ececec; }
+.km-zres .total .k { font-size: 15px; font-weight: 700; }
+.km-zres .total .v { font-size: 40px; font-weight: 700; line-height: 1.2; color: var(--mirai-primary-accent); font-variant-numeric: tabular-nums; }
+.km-zres .total .v small { font-size: 16px; margin-left: 2px; }
+.km-zres .sub { font-size: 13px; font-weight: 500; color: var(--mirai-text-muted); margin: 8px 0 0; }
+.km-zres h3 { font-size: 15px; font-weight: 700; margin: 20px 0 4px; }
+.km-zbar { list-style: none; margin: 0; padding: 0; }
+.km-zbar li { padding: 8px 0; }
+.km-zbar .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
+.km-zbar .n { font-size: 16px; font-weight: 700; }
+.km-zbar .n small { font-size: 12px; font-weight: 500; color: var(--mirai-text-muted); margin-left: 8px; }
+.km-zbar .a { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km-zbar .a small { font-size: 12px; margin-left: 1px; }
+.km-zbar .track { height: 8px; border-radius: 999px; background: #eef0f2; margin-top: 6px; overflow: hidden; }
+.km-zbar .fill { height: 100%; border-radius: 999px; background: var(--mirai-primary); }
+.km-zbar .monthly { font-size: 12px; font-weight: 500; color: var(--mirai-text-muted); }
+.km-zrest { font-size: 13px; font-weight: 500; color: var(--mirai-text-muted); margin: 8px 0 0; }
+.km-zsteps { font-size: 13px; line-height: 1.8; margin: 8px 0 0; }
+.km-zsteps summary { cursor: pointer; font-weight: 700; }
+.km-zsteps table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.km-zsteps td { padding: 4px 0; border-bottom: 1px solid #ececec; }
+.km-zsteps td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 4px 16px; }
+.km-subtab { font: inherit; font-size: 13px; font-weight: 700; background: var(--mirai-card); color: var(--mirai-text); border: 1px solid var(--mirai-border); border-radius: 999px; padding: 4px 16px; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.km-subtab:hover { background: var(--mirai-surface); }
+.km-subtab[aria-pressed="true"] { border-color: #000; background: var(--mirai-surface); }
+.km-checks h3 { font-size: 15px; margin: 16px 0 4px; }
+</style>
+<script src="vendor/d3.min.js"></script>
+<script>
+/* Claude ダッシュボードの dash API を、静的サイト用に置き換える小さなシム */
+(function () {
+  const DATA = {};
+  const calcs = {}, cache = {}, draws = {};
+  window.dash = {
+    colors: ['var(--km-c0)', 'var(--km-c1)', 'var(--km-c2)', 'var(--km-c3)'],
+    _load(obj) { Object.assign(DATA, obj); },
+    calc(id, o) { calcs[id] = o; },
+    data(id) {
+      if (DATA[id]) return {status: 'ok', data: DATA[id]};
+      if (calcs[id]) { if (!cache[id]) cache[id] = calcs[id].fn(...calcs[id].inputs.map((i) => dash.data(i).data)); return {status: 'ok', data: cache[id]}; }
+      return {status: 'missing', data: []};
+    },
+    draw(name, fn) {
+      if (fn) { draws[name] = fn; return; }
+      if (!draws[name]) return;
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { if (!el.closest('[hidden]')) draws[name](el); });
+    },
+    drawAll() { Object.keys(draws).forEach((n) => dash.draw(n)); },
+    setLink(name) { history.replaceState(null, '', '#' + name); },
+    onData(fn) { fn(); },
+  };
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<script>dash._load({"rev_kan": [{"no": 1, "kan": "市税", "amount": 254846000, "prev": 245186000, "group": "市税"}, {"no": 2, "kan": "地方譲与税", "amount": 3054000, "prev": 3173000, "group": "譲与税・各種交付金"}, {"no": 3, "kan": "利子割交付金", "amount": 380000, "prev": 111000, "group": "譲与税・各種交付金"}, {"no": 4, "kan": "配当割交付金", "amount": 1221000, "prev": 732000, "group": "譲与税・各種交付金"}, {"no": 5, "kan": "株式等譲渡所得割交付金", "amount": 2132000, "prev": 834000, "group": "譲与税・各種交付金"}, {"no": 6, "kan": "分離課税所得割交付金", "amount": 318000, "prev": 227000, "group": "譲与税・各種交付金"}, {"no": 7, "kan": "法人事業税交付金", "amount": 3689000, "prev": 3581000, "group": "譲与税・各種交付金"}, {"no": 8, "kan": "地方消費税交付金", "amount": 35528000, "prev": 32234000, "group": "地方消費税交付金"}, {"no": 9, "kan": "ゴルフ場利用税交付金", "amount": 103000, "prev": 107000, "group": "譲与税・各種交付金"}, {"no": 10, "kan": "自動車取得税交付金", "amount": 1, "prev": 1, "group": "譲与税・各種交付金"}, {"no": 11, "kan": "環境性能割交付金", "amount": 1, "prev": 551000, "group": "譲与税・各種交付金"}, {"no": 12, "kan": "軽油引取税交付金", "amount": 3404000, "prev": 6200000, "group": "譲与税・各種交付金"}, {"no": 13, "kan": "国有提供施設等所在市助成交付金", "amount": 286000, "prev": 268000, "group": "譲与税・各種交付金"}, {"no": 14, "kan": "地方特例交付金", "amount": 4731790, "prev": 1605016, "group": "譲与税・各種交付金"}, {"no": 15, "kan": "地方交付税", "amount": 37215072, "prev": 34512201, "group": "地方交付税"}, {"no": 16, "kan": "交通安全対策特別交付金", "amount": 206000, "prev": 232000, "group": "譲与税・各種交付金"}, {"no": 17, "kan": "分担金及び負担金", "amount": 1837993, "prev": 2544251, "group": "その他の収入"}, {"no": 18, "kan": "使用料及び手数料", "amount": 15772503, "prev": 15731672, "group": "その他の収入"}, {"no": 19, "kan": "国庫支出金", "amount": 125527963, "prev": 123967512, "group": "国庫支出金"}, {"no": 20, "kan": "県支出金", "amount": 38775197, "prev": 36011172, "group": "県支出金"}, {"no": 21, "kan": "財産収入", "amount": 6869346, "prev": 5797356, "group": "その他の収入"}, {"no": 22, "kan": "寄附金", "amount": 3058744, "prev": 1598880, "group": "その他の収入"}, {"no": 23, "kan": "繰入金", "amount": 70738166, "prev": 50873015, "group": "基金の取り崩しなど"}, {"no": 24, "kan": "繰越金", "amount": 1, "prev": 1, "group": "その他の収入"}, {"no": 25, "kan": "諸収入", "amount": 39640623, "prev": 38305123, "group": "その他の収入"}, {"no": 26, "kan": "市債", "amount": 81312600, "prev": 71292800, "group": "市債"}], "exp_kan": [{"no": 1, "kan": "議会費", "amount": 1606584, "prev": 1586051, "kenkoku": 0, "kokko": 0, "ken": 0, "chihousai": 0, "sonota": 0, "ippan": 1606584, "group": "議会費"}, {"no": 2, "kan": "総務費", "amount": 77960398, "prev": 66905488, "kenkoku": 3286525, "kokko": 1313582, "ken": 1972943, "chihousai": 13941400, "sonota": 30126391, "ippan": 30606082, "group": "総務費"}, {"no": 3, "kan": "市民費", "amount": 47546007, "prev": 29905159, "kenkoku": 1443407, "kokko": 1406717, "ken": 36690, "chihousai": 19863900, "sonota": 9453836, "ippan": 16784864, "group": "市民費"}, {"no": 4, "kan": "健康福祉費", "amount": 274861117, "prev": 257812915, "kenkoku": 129868217, "kokko": 97615888, "ken": 32252329, "chihousai": 5158600, "sonota": 10408391, "ippan": 129425909, "group": "健康福祉費"}, {"no": 5, "kan": "環境費", "amount": 19525398, "prev": 18532643, "kenkoku": 2084762, "kokko": 1761006, "ken": 323756, "chihousai": 1439500, "sonota": 5114805, "ippan": 10886331, "group": "環境費"}, {"no": 6, "kan": "経済費", "amount": 38589923, "prev": 30379642, "kenkoku": 1471412, "kokko": 835482, "ken": 635930, "chihousai": 3835700, "sonota": 24573233, "ippan": 8709578, "group": "経済費"}, {"no": 7, "kan": "土木費", "amount": 65278127, "prev": 61722007, "kenkoku": 9278456, "kokko": 9203880, "ken": 74576, "chihousai": 22010100, "sonota": 5167552, "ippan": 28822019, "group": "土木費"}, {"no": 8, "kan": "消防費", "amount": 16881774, "prev": 19660987, "kenkoku": 141403, "kokko": 62811, "ken": 78592, "chihousai": 1251100, "sonota": 361858, "ippan": 15127413, "group": "消防費"}, {"no": 9, "kan": "教育費", "amount": 116602175, "prev": 117626454, "kenkoku": 16613190, "kokko": 13217096, "ken": 3396094, "chihousai": 9736900, "sonota": 7155944, "ippan": 83096141, "group": "教育費"}, {"no": 10, "kan": "公債費", "amount": 59110201, "prev": 59449115, "kenkoku": 0, "kokko": 0, "ken": 0, "chihousai": 0, "sonota": 10407887, "ippan": 48702314, "group": "公債費"}, {"no": 11, "kan": "災害復旧費", "amount": 1000000, "prev": 1263728, "kenkoku": 0, "kokko": 0, "ken": 0, "chihousai": 1000000, "sonota": 0, "ippan": 0, "group": "その他の款"}, {"no": 12, "kan": "諸支出金", "amount": 11385296, "prev": 10530811, "kenkoku": 0, "kokko": 0, "ken": 0, "chihousai": 3075400, "sonota": 264191, "ippan": 8045705, "group": "諸支出金"}, {"no": 13, "kan": "予備費", "amount": 300000, "prev": 300000, "kenkoku": 0, "kokko": 0, "ken": 0, "chihousai": 0, "sonota": 0, "ippan": 300000, "group": "その他の款"}], "rev_kou": [{"kan": "市税", "kou": "市民税", "amount": 124962000}, {"kan": "市税", "kou": "固定資産税", "amount": 93206000}, {"kan": "市税", "kou": "軽自動車税", "amount": 2079000}, {"kan": "市税", "kou": "市たばこ税", "amount": 7991000}, {"kan": "市税", "kou": "鉱産税", "amount": 3000}, {"kan": "市税", "kou": "入湯税", "amount": 242000}, {"kan": "市税", "kou": "事業所税", "amount": 5978000}, {"kan": "市税", "kou": "都市計画税", "amount": 19306000}, {"kan": "市税", "kou": "宿泊税", "amount": 1079000}, {"kan": "地方譲与税", "kou": "地方揮発油譲与税", "amount": 856000}, {"kan": "地方譲与税", "kou": "自動車重量譲与税", "amount": 1838000}, {"kan": "地方譲与税", "kou": "森林環境譲与税", "amount": 191000}, {"kan": "地方譲与税", "kou": "特別とん譲与税", "amount": 144000}, {"kan": "地方譲与税", "kou": "石油ガス譲与税", "amount": 25000}, {"kan": "利子割交付金", "kou": "利子割交付金", "amount": 380000}, {"kan": "配当割交付金", "kou": "配当割交付金", "amount": 1221000}, {"kan": "株式等譲渡所得割交付金", "kou": "株式等譲渡所得割交付金", "amount": 2132000}, {"kan": "分離課税所得割交付金", "kou": "分離課税所得割交付金", "amount": 318000}, {"kan": "法人事業税交付金", "kou": "法人事業税交付金", "amount": 3689000}, {"kan": "地方消費税交付金", "kou": "地方消費税交付金", "amount": 35528000}, {"kan": "ゴルフ場利用税交付金", "kou": "ゴルフ場利用税交付金", "amount": 103000}, {"kan": "自動車取得税交付金", "kou": "自動車取得税交付金", "amount": 1}, {"kan": "環境性能割交付金", "kou": "環境性能割交付金", "amount": 1}, {"kan": "軽油引取税交付金", "kou": "軽油引取税交付金", "amount": 3404000}, {"kan": "国有提供施設等所在市助成交付金", "kou": "国有提供施設等所在市助成交付金", "amount": 286000}, {"kan": "地方特例交付金", "kou": "地方特例交付金", "amount": 4731000}, {"kan": "地方特例交付金", "kou": "新型コロナウイルス感染症対策地方税減収補てん特別交付金", "amount": 790}, {"kan": "地方交付税", "kou": "地方交付税", "amount": 37215072}, {"kan": "交通安全対策特別交付金", "kou": "交通安全対策特別交付金", "amount": 206000}, {"kan": "分担金及び負担金", "kou": "分担金", "amount": 321}, {"kan": "分担金及び負担金", "kou": "負担金", "amount": 1837672}, {"kan": "使用料及び手数料", "kou": "使用料", "amount": 11371551}, {"kan": "使用料及び手数料", "kou": "手数料", "amount": 4400952}, {"kan": "国庫支出金", "kou": "国庫負担金", "amount": 102759175}, {"kan": "国庫支出金", "kou": "国庫補助金", "amount": 22262675}, {"kan": "国庫支出金", "kou": "国委託金", "amount": 506113}, {"kan": "県支出金", "kou": "県負担金", "amount": 26251664}, {"kan": "県支出金", "kou": "県補助金", "amount": 10516243}, {"kan": "県支出金", "kou": "県委託金", "amount": 2007290}, {"kan": "財産収入", "kou": "財産運用収入", "amount": 5604236}, {"kan": "財産収入", "kou": "財産売払収入", "amount": 1265110}, {"kan": "寄附金", "kou": "寄附金", "amount": 3058744}, {"kan": "繰入金", "kou": "特別会計繰入金", "amount": 430599}, {"kan": "繰入金", "kou": "基金繰入金", "amount": 70307567}, {"kan": "繰越金", "kou": "繰越金", "amount": 1}, {"kan": "諸収入", "kou": "延滞金，加算金及び過料", "amount": 92500}, {"kan": "諸収入", "kou": "預金利子", "amount": 2900}, {"kan": "諸収入", "kou": "貸付金元利収入", "amount": 22803482}, {"kan": "諸収入", "kou": "物品振替金収入", "amount": 1630834}, {"kan": "諸収入", "kou": "学校給食費収入", "amount": 2204338}, {"kan": "諸収入", "kou": "受託事業収入", "amount": 1544000}, {"kan": "諸収入", "kou": "収益事業収入", "amount": 2200000}, {"kan": "諸収入", "kou": "雑入", "amount": 9162569}, {"kan": "市債", "kou": "市債", "amount": 81312600}], "exp_kou": [{"kan": "議会費", "kou": "議会費", "amount": 1606584}, {"kan": "総務費", "kou": "総務管理費", "amount": 58413379}, {"kan": "総務費", "kou": "企画費", "amount": 11193866}, {"kan": "総務費", "kou": "税務費", "amount": 7403342}, {"kan": "総務費", "kou": "選挙費", "amount": 444703}, {"kan": "総務費", "kou": "人事委員会費", "amount": 218419}, {"kan": "総務費", "kou": "監査委員費", "amount": 286689}, {"kan": "市民費", "kou": "市民費", "amount": 40831399}, {"kan": "市民費", "kou": "戸籍住民基本台帳費", "amount": 6434068}, {"kan": "市民費", "kou": "労働福祉費", "amount": 280540}, {"kan": "健康福祉費", "kou": "健康福祉費", "amount": 16368874}, {"kan": "健康福祉費", "kou": "障害保健福祉費", "amount": 46269118}, {"kan": "健康福祉費", "kou": "高齢保健福祉費", "amount": 36616980}, {"kan": "健康福祉費", "kou": "児童保健福祉費", "amount": 119928725}, {"kan": "健康福祉費", "kou": "生活保護費", "amount": 36463389}, {"kan": "健康福祉費", "kou": "災害救助費", "amount": 77701}, {"kan": "健康福祉費", "kou": "保健衛生費", "amount": 19136330}, {"kan": "環境費", "kou": "環境費", "amount": 19525398}, {"kan": "経済費", "kou": "商工費", "amount": 35776324}, {"kan": "経済費", "kou": "農林費", "amount": 2813599}, {"kan": "土木費", "kou": "土木管理費", "amount": 3152234}, {"kan": "土木費", "kou": "都市計画費", "amount": 4442936}, {"kan": "土木費", "kou": "住宅費", "amount": 6217198}, {"kan": "土木費", "kou": "道路橋りょう費", "amount": 33164937}, {"kan": "土木費", "kou": "緑政費", "amount": 10400018}, {"kan": "土木費", "kou": "河川費", "amount": 707242}, {"kan": "土木費", "kou": "下水道費", "amount": 7193562}, {"kan": "消防費", "kou": "消防費", "amount": 16881774}, {"kan": "教育費", "kou": "教育総務費", "amount": 15143232}, {"kan": "教育費", "kou": "小学校費", "amount": 38400531}, {"kan": "教育費", "kou": "中学校費", "amount": 23760024}, {"kan": "教育費", "kou": "高等学校費", "amount": 4037860}, {"kan": "教育費", "kou": "特別支援学校費", "amount": 1224889}, {"kan": "教育費", "kou": "学校建設費", "amount": 11145377}, {"kan": "教育費", "kou": "社会教育費", "amount": 8457593}, {"kan": "教育費", "kou": "市民センター費", "amount": 3715009}, {"kan": "教育費", "kou": "保健給食費", "amount": 10717660}, {"kan": "公債費", "kou": "公債費", "amount": 59110201}, {"kan": "災害復旧費", "kou": "災害復旧費", "amount": 1000000}, {"kan": "諸支出金", "kou": "公営企業費", "amount": 11155661}, {"kan": "諸支出金", "kou": "返還金", "amount": 229635}, {"kan": "予備費", "kou": "予備費", "amount": 300000}], "rev_kikin": [{"fund": "財政調整基金", "amount": 17365066, "prev": 21117799}, {"fund": "土地開発基金", "amount": 10000000, "prev": 0}, {"fund": "高速鉄道建設基金", "amount": 7666750, "prev": 7679204}, {"fund": "市債管理基金", "amount": 14900000, "prev": 6700000}, {"fund": "文化振興基金", "amount": 53169, "prev": 899780}, {"fund": "福祉基金", "amount": 191540, "prev": 107312}, {"fund": "環境保全基金", "amount": 68626, "prev": 120674}, {"fund": "百年の杜づくり推進基金", "amount": 49126, "prev": 29218}, {"fund": "仙台城史跡整備基金", "amount": 56331, "prev": 34754}, {"fund": "震災復興基金", "amount": 662888, "prev": 726534}, {"fund": "公共施設保全整備基金", "amount": 3998025, "prev": 7804900}, {"fund": "中小企業活性化基金", "amount": 660925, "prev": 1028891}, {"fund": "市庁舎整備基金", "amount": 7621806, "prev": 3879361}, {"fund": "奨学金返還支援基金", "amount": 24750, "prev": 25650}, {"fund": "職員退職手当基金", "amount": 4794000, "prev": 0}, {"fund": "宿泊税基金", "amount": 1079000, "prev": 311000}, {"fund": "魅力活力創出基金", "amount": 1115565, "prev": 0}, {"fund": "都市改造事業特別会計繰入金", "amount": 3063, "prev": 3498}, {"fund": "母子父子寡婦福祉資金貸付事業特別会計繰入金", "amount": 3905, "prev": 12822}, {"fund": "介護保険事業特別会計繰入金", "amount": 423631, "prev": 391618}], "population": [{"date": "2026-04-01", "population": 1059546, "basis": "住民基本台帳（仙台市宮城野区統計情報、令和8年4月1日現在）"}]});</script>
+<div class="km">
+  <header class="km-top">
+    <div class="km-top-inner">
+      <span class="km-brand">まるっと予算ナビ@仙台 <span class="km-badge">β版</span></span>
+      <nav class="km-tabs" role="tablist" aria-label="ページ切り替え">
+    <button class="km-tab" role="tab" type="button" data-tab="flow" data-mode="sendai" aria-selected="true">仙台の予算</button>
+    <button class="km-tab" role="tab" type="button" data-tab="zeikin" data-mode="zeikin" aria-selected="false">わたしの税金</button>
+    <button class="km-tab" role="tab" type="button" data-tab="about" data-mode="about" aria-selected="false">説明と出典</button>
+  </nav>
+    </div>
+  </header>
+  <section class="km-head" data-mode-only="sendai">
+    <h1 id="top">令和8年度 仙台市 一般会計 当初予算</h1>
+    <p class="km-meta">仙台市「令和8年度予算説明書」から作成</p>
+    <p class="km-lead">令和8年度の仙台市一般会計の当初予算は <b data-draw="s-total" data-source="c_summary" data-field="total_oku">—</b>億円。前年度より <b data-draw="s-diff" data-source="c_summary" data-field="diff_oku">—</b>億円（<b data-draw="s-pct" data-source="c_summary" data-field="pct">—</b>%）大きくなりました。いちばん増えたのは <b data-draw="s-upkan" data-source="c_summary" data-field="top_up_kan">—</b>（<b data-draw="s-upoku" data-source="c_summary" data-field="top_up_oku">—</b>億円増）です。</p>
+    <div class="km-disclaimer"><strong>β版・非公式（最小版）</strong>　仙台市の公式サイトではありません。仙台市が公開している「令和8年度予算説明書」の数字をもとに、個人が作成した非公式のページです。数字は当初予算（年度はじめの計画）で、年度途中の補正予算や実際に使った額（決算）とは異なります。正確な数字は必ず出典の資料でご確認ください。この最小版には、事業一覧・補助金・他市との比較・基金と財政のタブは入っていません。</div>
+  </section>
+
+  <nav class="km-subtabs" data-mode-only="sendai" aria-label="仙台の予算の表示切り替え">
+    <button class="km-subtab" type="button" data-tab="flow" aria-pressed="true">お金の流れ</button>
+    <button class="km-subtab" type="button" data-tab="change" aria-pressed="false">前年度との違い</button>
+  </nav>
+  <section id="flow" data-section="flow">
+    <div class="km-stats">
+      <div class="km-card km-stat"><div class="k">一般会計 当初予算</div><div class="v"><span data-draw="s-total2" data-source="c_summary" data-field="total_oku">—</span><small>億円</small></div><div class="s">前年度比 <span data-draw="s-diff2" data-source="c_summary" data-field="diff_oku">—</span>億円</div></div>
+      <div class="km-card km-stat"><div class="k">うち 一般財源（使い道が自由なお金）</div><div class="v"><span data-draw="s-ippan" data-source="c_summary" data-field="ippan_oku">—</span><small>億円</small></div><div class="s">予算全体の <span data-draw="s-ippanpct" data-source="c_summary" data-field="ippan_pct">—</span>%</div></div>
+      <div class="km-card km-stat"><div class="k">市民1人あたりの予算</div><div class="v"><span data-draw="s-pc" data-source="c_summary" data-field="per_capita_man">—</span><small>万円</small></div><div class="s">人口 <span data-draw="s-pop" data-source="c_summary" data-field="population">—</span>人（<span data-draw="s-popdate" data-source="c_summary" data-field="pop_date">—</span>）</div></div>
+      <div class="km-card km-stat"><div class="k">市民1人あたりの市税</div><div class="v"><span data-draw="s-tpc" data-source="c_summary" data-field="tax_per_capita_man">—</span><small>万円</small></div><div class="s">市税 <span data-draw="s-tax" data-source="c_summary" data-field="tax_oku">—</span>億円</div></div>
+    </div>
+
+    <div class="km-flowgrid">
+      <div class="km-card">
+        <h2 id="sankey">どこから入って、何に使われるか</h2>
+        <p class="km-note">左が収入（歳入）、まん中が使い道の自由度、右が目的別の支出（歳出の款）。四角を押すとその流れだけが強調され、右側に内訳が出ます。</p>
+        <p class="km-swipe">図は横にスクロールできます →</p>
+        <div class="km-scroll"><div class="km-sankey" data-draw="sankey" data-source="c_flows">—</div></div>
+        <div class="km-legend">
+          <span><span class="sw" data-draw="sw0">—</span>一般財源（使い道が自由）</span>
+          <span><span class="sw" data-draw="sw1">—</span>国・県の補助金など（使い道が決まっている）</span>
+          <span><span class="sw" data-draw="sw2">—</span>市債（市の借金）</span>
+          <span><span class="sw" data-draw="sw3">—</span>その他の特定財源（目的のある基金の取り崩し・貸付金の戻りなど）</span>
+          <span><span class="dash"></span>点線の縁は、差額から推計した流れ</span>
+          <button class="km-btn km-reset" type="button">全部の流れを見る</button>
+        </div>
+      </div>
+      <aside class="km-card km-panel" aria-live="polite">
+        <div data-draw="panel" data-source="exp_kan exp_kou rev_kan rev_kou rev_kikin c_flows">—</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="change" data-section="change" hidden>
+    <p class="km-note">令和7年度当初予算との比較です（どちらも当初予算どうし）。款ごとの内訳（項）は「お金の流れ」で四角を押すと確認できます。</p>
+    <div class="km-grid2">
+      <div class="km-card">
+        <h2>支出（目的別の款）の増減</h2>
+        <p class="km-note">単位：億円。前年度当初予算との差。</p>
+        <div class="km-diff" data-draw="diff-exp" data-source="c_diff">—</div>
+      </div>
+      <div class="km-card">
+        <h2>収入の増減</h2>
+        <p class="km-note">単位：億円。前年度当初予算との差。</p>
+        <div class="km-diff" data-draw="diff-rev" data-source="c_diff">—</div>
+      </div>
+    </div>
+  </section>
+  <section id="zeikin" data-section="zeikin" hidden>
+    <div class="km-head">
+      <h1>わたしの市民税、何に使われている？</h1>
+      <p class="km-meta">仙台市「令和8年度予算説明書」と、仙台市の個人市県民税の計算方法から作成</p>
+      <p class="km-lead">給与の年収と家族の状況を入れると、仙台市に納める市民税（個人市民税）のおおよその額と、それが予算の何に使われるかの目安が出ます。仙台市は政令指定都市のため、所得割は市民税8％・県民税2％です（合計10％で、ほかの市町村と負担は変わりません）。</p>
+      <div class="km-disclaimer"><strong>目安です</strong>　給与収入だけの人を想定した概算です。実際の税額は、医療費控除・住宅ローン控除・ほかの所得などで変わります。正確な税額は、毎年6月ごろに届く税額決定通知書でご確認ください。入力した数字はこのページの中だけで計算し、どこにも送信しません。</div>
+    </div>
+    <div class="km-zei" data-draw="zeikin" data-source="exp_kan">—</div>
+  </section>
+  <section id="about" data-section="about" class="km-about" hidden>
+    <h2>このページについて</h2>
+    <p>仙台市の令和8年度一般会計当初予算が、どこから入り、何に使われるのかを一枚の図で見られるようにしたものです。あわせて、自分の市民税の使い道の目安も見られるようにしました。数字はすべて仙台市が公開している資料から取っています。<strong>仙台市の公式サイトではなく、市・市議会・政党などの公式な資料でもありません。</strong></p>
+    <p>このページは最小版です。事業一覧・補助金の一覧・他市との比較・基金と財政のタブは入っていません。</p>
+    <p>原作：山田ゆうじさんが作成した「まるっと予算ナビ@小諸」（<a href="https://github.com/thunder-19900512/komoro-budget" target="_blank" rel="noopener">github.com/thunder-19900512/komoro-budget</a>、MITライセンス）をもとに、仙台市の公開資料で作り替えたものです。</p>
+
+    <h2>図の読み方</h2>
+    <dl>
+      <dt>左の列（歳入）</dt><dd>市に入ってくるお金の種類です。市税、国が地域の財源の差をならすために配る地方交付税、国・県からの補助金、市の借金である市債、貯金（基金）の取り崩しなど。</dd>
+      <dt>まん中の列（財源）</dt><dd>一般財源は使い道が決まっていないお金、それ以外（国・県の補助金、市債、その他の特定財源）は使い道が決まっているお金です。</dd>
+      <dt>右の列（歳出）</dt><dd>目的別（款）に分けた使い道です。健康福祉費は福祉・子育て・保健、市民費は区役所や地域活動、公債費は借金の返済です。仙台市は政令指定都市のため、一般の市にある民生費・衛生費・商工費などとは款の立て方が違います。</dd>
+    </dl>
+
+    <h2>作り方と注意点</h2>
+    <ul>
+      <li>まん中から右への流れ（款ごとの一般財源・国県支出金・市債・その他）は、予算説明書の事項別明細書に載っている財源内訳の数字そのままです。国庫支出金と県支出金の内訳も、明細書の財源表示を款ごとに集計しました（総括表の合計と一致することを検算しています）。</li>
+      <li>左からまん中への流れのうち、市税・地方交付税・地方消費税交付金・譲与税や各種交付金は一般財源、市債は特定財源として扱いました。国庫支出金・県支出金は、歳出側の財源内訳に載っている額を特定財源とし、歳入の額との差額（国庫支出金111,501千円、県支出金4,287千円）は一般財源側に寄せました。この差額がなぜ生じるかは予算説明書に注記がなく、未確認です。</li>
+      <li>予算書には収入ごとの一般財源・特定財源の内訳がないため、次の流れは推計です（図では点線の縁）。繰入金は、財政調整基金からの繰入を一般財源、それ以外の目的別の基金や特別会計からの繰入を特定財源としました。そのほかの収入（使用料・手数料、寄附金、諸収入など）は、一般財源の合計から逆算した差額で分けています。</li>
+      <li>見やすくするため、金額の小さい災害復旧費（10億円）と予備費（3億円）は「その他の款」として一つにまとめています。</li>
+      <li>年度途中の補正予算は反映していません。当初予算どうしの比較です。</li>
+      <li>市民1人あたりの金額は、住民基本台帳の人口（令和8年4月1日現在）で割ったものです。</li>
+      <li>特別会計（国民健康保険・介護保険など）と公営企業会計（水道・下水道・地下鉄など）は含んでいません。</li>
+    </ul>
+
+    <h2>「わたしの税金」について</h2>
+    <ul>
+      <li>給与収入だけの人を想定して、令和8年度の市民税（個人市民税）を概算しています。計算は、仙台市のページ「個人市県民税について」と「個人市県民税の税額控除について」に沿っています。</li>
+      <li>市民税＝（課税所得×8％－調整控除の市民税分）＋均等割3,000円。百円未満は切り捨て。仙台市は政令指定都市のため所得割の配分が市民税8％・県民税2％で（一般の市は6％・4％）、合計10％の負担はほかの市町村と変わりません。調整控除は人的控除差の5％（市民税分4％・県民税分1％）です。給与所得控除は令和8年度の改正後（190万円以下は65万円）、扶養の所得要件は58万円以下で計算しています。</li>
+      <li>所得控除は、社会保険料（空欄なら年収の15％で概算）、入力した「そのほかの所得控除」、基礎控除、配偶者控除、扶養控除だけを入れています。配偶者特別控除、特定親族特別控除、ひとり親控除、障害者控除、医療費控除、住宅ローン控除、ふるさと納税などの寄附金控除は入れていません。生活保護を受けている人や、障害者・未成年者・寡婦・ひとり親で合計所得135万円以下の人の非課税の特例も判定に入れていません。</li>
+      <li>税がかからない基準は、仙台市のページ「個人市県民税について」の令和8年度の基準で判定しています。均等割・所得割・森林環境税の全てがかからないのは、合計所得金額が「35万円×人数（本人＋同一生計配偶者＋扶養親族数）＋21万円＋10万円」以下（単身は45万円以下）の人です。所得割だけがかからない基準は全国共通で、「35万円×人数＋32万円＋10万円」以下（単身は45万円以下）です。</li>
+      <li>県民税（所得割2％・均等割2,200円。均等割には令和12年度まで課税される「みやぎ環境税」1,200円が含まれます）と森林環境税1,000円（国の税）は、この計算には入れていません。個人市民税に超過課税はありません。</li>
+      <li>使い道は、市民税を令和8年度一般会計当初予算の款ごとの一般財源の割合で分けた目安です。市民税は一般財源の一部で、特定の事業にひも付いているわけではありません。</li>
+      <li>入力した数字は、ブラウザの中だけで計算します。どこにも送信・保存しません。</li>
+    </ul>
+
+    <h2>検算の結果</h2>
+    <div class="km-checks" data-draw="checks">—</div>
+
+    <h2>出典</h2>
+    <ul>
+      <li><a href="https://www.city.sendai.jp/yosandaichi/shise/zaise/zaimu/zaise/sendaishi/yosan/r8terekai/r8-1/index/index/yosansetumei.html" target="_blank" rel="noopener">令和8年度予算説明書（仙台市）</a> — 一般会計の歳入・歳出事項別明細書（総括表・款・項・財源内訳・繰入金の内訳）</li>
+      <li><a href="https://www.city.sendai.jp/miyagino-kuse/miyaginoku/shokai/profile/toke.html" target="_blank" rel="noopener">統計情報（仙台市宮城野区）</a> — 住民基本台帳人口（令和8年4月1日現在）</li>
+      <li><a href="https://www.city.sendai.jp/shiminze-kikaku/kurashi/tetsuzuki/zekin/kojin/gaiyo.html" target="_blank" rel="noopener">個人市県民税について（仙台市）</a>／<a href="https://www.city.sendai.jp/shiminze-kikaku/kurashi/tetsuzuki/zekin/kojin/sikenminzeinituite/zeigakukoujo.html" target="_blank" rel="noopener">個人市県民税の税額控除について（仙台市）</a> — 「わたしの税金」の計算（税率・非課税基準・調整控除）</li>
+      <li>原作：<a href="https://github.com/thunder-19900512/komoro-budget" target="_blank" rel="noopener">まるっと予算ナビ@小諸（山田ゆうじ）</a> — コードはMITライセンス。この仙台版は原作をもとに作り替えたものです</li>
+    </ul>
+  </section>
+
+<script id="check-data">window.KM_CHECKS = {"checks": [{"group": "令和8年度 当初予算（一般会計）", "label": "歳入の款の合計＝予算書の総額（7,306億円）", "ok": true, "n": 1, "detail": "730,647,000千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳入の款の前年度の合計＝令和7年度当初の総額（6,757億円）", "ok": true, "n": 1, "detail": "675,675,000千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳出の款の合計＝予算書の総額", "ok": true, "n": 1, "detail": "730,647,000千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳出の款の前年度の合計＝令和7年度当初の総額", "ok": true, "n": 1, "detail": "675,675,000千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "前年度比は+8.1%", "ok": true, "n": 1, "detail": "+54,972,000千円（+8.1%）"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳出の款ごとに、財源内訳4つ（国県支出金・市債・その他・一般財源）の合計＝款の額", "ok": true, "n": 13, "detail": "13/13"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳出の款ごとに、国庫支出金＋県支出金＝国県支出金", "ok": true, "n": 13, "detail": "13/13"}, {"group": "令和8年度 当初予算（一般会計）", "label": "財源内訳の国庫支出金の合計＝総括表の合計", "ok": true, "n": 1, "detail": "125,416,462千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "財源内訳の県支出金の合計＝総括表の合計", "ok": true, "n": 1, "detail": "38,770,910千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "財源内訳の市債の合計＝総括表の合計", "ok": true, "n": 1, "detail": "81,312,600千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "財源内訳のその他の合計＝総括表の合計", "ok": true, "n": 1, "detail": "103,034,088千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "財源内訳の一般財源の合計＝総括表の合計", "ok": true, "n": 1, "detail": "382,112,940千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳入の款ごとに、項の合計＝款の額", "ok": true, "n": 26, "detail": "26/26（54項）"}, {"group": "令和8年度 当初予算（一般会計）", "label": "歳出の款ごとに、項の合計＝款の額", "ok": true, "n": 13, "detail": "13/13（42項）"}, {"group": "令和8年度 当初予算（一般会計）", "label": "繰入金の内訳（基金17件＋特別会計3件）の合計＝繰入金の款の額", "ok": true, "n": 1, "detail": "70,738,166千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "市税＝2,548億円", "ok": true, "n": 1, "detail": "254,846,000千円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "一般財源は予算全体の52.3%", "ok": true, "n": 1, "detail": "382,112,940千円（52.3%）"}, {"group": "令和8年度 当初予算（一般会計）", "label": "人口＝1,059,546人（住民基本台帳、令和8年4月1日）", "ok": true, "n": 1, "detail": "1,059,546人"}, {"group": "令和8年度 当初予算（一般会計）", "label": "市民1人あたりの予算は約69.0万円、市税は約24.1万円", "ok": true, "n": 1, "detail": "予算69.0万円／市税24.1万円"}, {"group": "令和8年度 当初予算（一般会計）", "label": "お金の流れ（左→まん中）の推計分を含め、財源区分の合計と一致", "ok": true, "n": 1, "detail": "その他の収入のうち一般財源は17,518,222千円（推計）"}]};</script>
+<script>{
+
+window.km = window.km || {};
+const km = window.km;
+km.G = '一般財源'; km.K = '国・県の補助金など'; km.D = '市債（借金）'; km.O = 'その他の特定財源';
+km.FUNDS = [km.G, km.K, km.D, km.O];
+km.LEFT = ['市税', '地方交付税', '地方消費税交付金', '譲与税・各種交付金', '国庫支出金', '県支出金', '市債', '基金の取り崩しなど', 'その他の収入'];
+km.yen = (v) => { v = Number(v); const a = Math.abs(v); if (a >= 100000) return (v / 100000).toFixed(1) + '億円'; if (a >= 10) return Math.round(v / 10).toLocaleString('ja-JP') + '万円'; return v.toLocaleString('ja-JP') + '千円'; };
+km.signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + km.yen(Math.abs(v));
+km.color = (fund) => dash.colors[Math.max(0, km.FUNDS.indexOf(fund))];
+km.mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+km.sel = null;
+km.pKan = '';
+km.pQ = '';
+km.pSort = {key: 'amount', dir: -1};
+km.DESC = {
+  '健康福祉費': '福祉・子育て・高齢者・障害者の支援、生活保護、保健衛生など。予算でいちばん大きな分野です。',
+  '教育費': '小・中・高等学校、給食、図書館、市民センター、生涯学習など。',
+  '総務費': '市役所の運営、企画、税の徴収、選挙など。',
+  '市民費': '区役所・市民活動、戸籍・住民基本台帳、労働福祉など。',
+  '土木費': '道路・橋・河川・公園・市営住宅、下水道、緑政など。',
+  '公債費': 'これまでに借りた市債の返済（元金と利子）です。',
+  '経済費': '商工業の支援、企業誘致、観光、農林業など。貸付金の原資などは、戻ってくるため特定財源（その他）になっています。',
+  '環境費': 'ごみ処理、環境保全、脱炭素の取り組みなど。',
+  '消防費': '消防局・消防団の運営、救急、防災対策など。',
+  '諸支出金': '公営企業（地下鉄・水道など）への支出や返還金です。',
+  '議会費': '市議会の運営にかかる経費です。',
+  'その他の款': '金額の小さい災害復旧費・予備費をまとめています。',
+  '市税': '市民や企業が納める税金。個人市民税と固定資産税が中心です。',
+  '地方交付税': '国が地域ごとの財源の差をならすために配るお金。使い道は自由です。',
+  '地方消費税交付金': '消費税のうち地方の取り分を、県を通じて人口などに応じて配るお金です。',
+  '譲与税・各種交付金': '国税や県税の一部を市に配るお金の合計です。政令指定都市のため、分離課税所得割交付金や軽油引取税交付金も入ります。',
+  '国庫支出金': '国からの負担金・補助金。事業ごとに使い道が決まっています。',
+  '県支出金': '宮城県からの負担金・補助金・委託金です。',
+  '市債': '市の借金です。学校や道路など長く使う施設の整備に充てます。',
+  '基金の取り崩しなど': '市の貯金（基金）を取り崩して使うお金（繰入金）などです。',
+  'その他の収入': '使用料・手数料、寄附金、貸付金の戻りなどの諸収入です。',
+};
+km.DESC[km.G] = '使い道が決まっていないお金です。市税や地方交付税などがここに集まり、さまざまな事業に配られます。';
+km.DESC[km.K] = '国や県から、特定の事業のために受け取るお金です。';
+km.DESC[km.D] = '学校や道路、市庁舎などの整備のために借りるお金です。';
+km.DESC[km.O] = '目的のある基金の取り崩し、使用料、貸付金の戻りなど、使い道が決まっているその他のお金です。';
+
+km.SENDAI_TABS = ['flow', 'change'];
+km.showTab = (name) => {
+  const mode = km.SENDAI_TABS.includes(name) ? 'sendai' : name;
+  document.querySelectorAll('[data-section]').forEach((s) => { s.hidden = s.dataset.section !== name; });
+  document.querySelectorAll('[data-mode-only]').forEach((s) => { s.hidden = s.dataset.modeOnly !== mode; });
+  document.querySelectorAll('.km-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
+  document.querySelectorAll('.km-subtab').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === name)));
+};
+document.querySelectorAll('.km-tab, .km-subtab').forEach((t) => t.addEventListener('click', () => { km.showTab(t.dataset.tab); dash.setLink(t.dataset.tab); window.scrollTo({top: 0}); }));
+const named = location.hash.slice(1);
+if (['flow', 'change', 'zeikin', 'about'].includes(named)) km.showTab(named);
+document.querySelectorAll('.km-reset').forEach((b) => b.addEventListener('click', () => { km.sel = null; dash.draw('sankey'); dash.draw('panel'); }));
+document.querySelectorAll('.km-table th button').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.sort;
+  km.pSort = km.pSort.key === k ? {key: k, dir: -km.pSort.dir} : {key: k, dir: (['amount', 'r7_budget', 'r7_kessan', 'r7_rate'].includes(k) ? -1 : 1)};
+  document.querySelectorAll('.km-table th').forEach((th) => th.removeAttribute('aria-sort'));
+  b.closest('th').setAttribute('aria-sort', km.pSort.dir < 0 ? 'descending' : 'ascending');
+  dash.draw('ptable');
+}));
+
+dash.calc('c_summary', {
+  title: '予算の主な数字',
+  description: '総額・前年度比・一般財源・市民1人あたりなどを款別の表と人口から計算',
+  inputs: ['exp_kan', 'rev_kan', 'population'],
+  fn: (exp_kan, rev_kan, population) => {
+    const sum = (rows, f) => rows.reduce((s, r) => s + Number(r[f] || 0), 0);
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const total = sum(exp_kan, 'amount'), prev = sum(exp_kan, 'prev'), ippan = sum(exp_kan, 'ippan');
+    const tax = Number(rev_kan.find((r) => r.kan === '市税').amount);
+    const pop = Number(population[0].population);
+    const up = [...exp_kan].sort((a, b) => (b.amount - b.prev) - (a.amount - a.prev))[0];
+    const [y, m, d] = String(population[0].date).split('-').map(Number);
+    return [{
+      total_oku: r1(total / 1e5), diff_oku: r1((total - prev) / 1e5), pct: r1((total - prev) / prev * 100),
+      ippan_oku: r1(ippan / 1e5), ippan_pct: r1(ippan / total * 100),
+      per_capita_man: r1(total * 1000 / pop / 1e4), tax_per_capita_man: r1(tax * 1000 / pop / 1e4), tax_oku: r1(tax / 1e5),
+      population: pop, pop_date: '令和' + (y - 2018) + '年' + m + '月' + d + '日',
+      top_up_kan: up.kan, top_up_oku: r1((up.amount - up.prev) / 1e5),
+    }];
+  },
+});
+
+dash.calc('c_flows', {
+  title: 'お金の流れ（サンキー図）',
+  description: '収入→財源区分→款の流れ。財源区分→款は予算書の総括表、収入→財源区分の一部は差額から推計',
+  inputs: ['rev_kan', 'exp_kan', 'rev_kikin'],
+  fn: (rev_kan, exp_kan, rev_kikin) => {
+    const G = '一般財源', K = '国・県の補助金など', D = '市債（借金）', O = 'その他の特定財源';
+    const OK = '予算書の数字', EST = '差額から推計';
+    const sum = (rows, f) => rows.reduce((s, r) => s + Number(r[f] || 0), 0);
+    const ippan = sum(exp_kan, 'ippan'), kokko = sum(exp_kan, 'kokko'), ken = sum(exp_kan, 'ken');
+    const g = {};
+    rev_kan.forEach((r) => { g[r.group] = (g[r.group] || 0) + Number(r.amount); });
+    const out = [];
+    const add = (source, target, value, basis) => { if (value > 0) out.push({source, target, value, basis}); };
+    ['市税', '地方交付税', '地方消費税交付金', '譲与税・各種交付金'].forEach((n) => add(n, G, g[n], OK));
+    add('国庫支出金', K, kokko, OK);
+    add('国庫支出金', G, g['国庫支出金'] - kokko, EST);
+    add('県支出金', K, ken, OK);
+    add('県支出金', G, g['県支出金'] - ken, EST);
+    add('市債', D, g['市債'], OK);
+    const kuri = '基金の取り崩しなど';
+    const zaicho = Number(rev_kikin.find((r) => r.fund === '財政調整基金').amount);
+    add(kuri, G, zaicho, EST);
+    add(kuri, O, g[kuri] - zaicho, EST);
+    const toG = out.filter((l) => l.target === G).reduce((s, l) => s + l.value, 0);
+    add('その他の収入', G, ippan - toG, EST);
+    add('その他の収入', O, g['その他の収入'] - (ippan - toG), EST);
+    const eg = {};
+    exp_kan.forEach((r) => {
+      const e = eg[r.group] || (eg[r.group] = {ippan: 0, kenkoku: 0, chihousai: 0, sonota: 0});
+      ['ippan', 'kenkoku', 'chihousai', 'sonota'].forEach((f) => { e[f] += Number(r[f]); });
+    });
+    Object.entries(eg).forEach(([n, e]) => { add(G, n, e.ippan, OK); add(K, n, e.kenkoku, OK); add(D, n, e.chihousai, OK); add(O, n, e.sonota, OK); });
+    return out;
+  },
+});
+
+dash.calc('c_diff', {
+  title: '前年度当初予算との増減',
+  description: '款別の表から、図と同じまとまりごとに今年度と前年度の差を計算（億円）',
+  inputs: ['exp_kan', 'rev_kan'],
+  fn: (exp_kan, rev_kan) => {
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const rows = [];
+    [['歳出', exp_kan], ['歳入', rev_kan]].forEach(([side, src]) => {
+      const m = {};
+      src.forEach((r) => { const e = m[r.group] || (m[r.group] = {a: 0, p: 0}); e.a += Number(r.amount); e.p += Number(r.prev || 0); });
+      Object.entries(m).forEach(([name, e]) => rows.push({key: side + ':' + name, side, name, amount_oku: r1(e.a / 1e5), prev_oku: r1(e.p / 1e5), diff_oku: r1((e.a - e.p) / 1e5)}));
+    });
+    return rows;
+  },
+});
+
+}</script>
+
+<script>{
+
+const km = window.km;
+const one = (id, field, el) => {
+  const d = dash.data(id);
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+  const v = d.data[0][field];
+  el.textContent = typeof v === 'number' ? v.toLocaleString('ja-JP', {maximumFractionDigits: 1}) : String(v);
+};
+[['s-total', 'total_oku'], ['s-total2', 'total_oku'], ['s-diff', 'diff_oku'], ['s-diff2', 'diff_oku'], ['s-pct', 'pct'], ['s-upkan', 'top_up_kan'], ['s-upoku', 'top_up_oku'], ['s-ippan', 'ippan_oku'], ['s-ippanpct', 'ippan_pct'], ['s-pc', 'per_capita_man'], ['s-pop', 'population'], ['s-popdate', 'pop_date'], ['s-tpc', 'tax_per_capita_man'], ['s-tax', 'tax_oku']]
+  .forEach(([name, field]) => dash.draw(name, (el) => one('c_summary', field, el)));
+[0, 1, 2, 3].forEach((i) => dash.draw('sw' + i, (el) => { el.textContent = ''; el.style.background = dash.colors[i]; }));
+
+dash.draw('sankey', (el) => {
+  const f = dash.data('c_flows');
+  el.classList.toggle('dash-skeleton', f.status === 'loading');
+  if (f.status !== 'ok') { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const links = f.data.map((l) => ({...l, value: Number(l.value)}));
+  const W = Math.max(el.clientWidth || 0, 660), H = 560, nodeW = 14, pad = 9;
+  const left = km.LEFT.filter((n) => links.some((l) => l.source === n));
+  const mids = km.FUNDS.filter((n) => links.some((l) => l.target === n));
+  const rightTot = {};
+  links.filter((l) => km.FUNDS.includes(l.source)).forEach((l) => { rightTot[l.target] = (rightTot[l.target] || 0) + l.value; });
+  const right = Object.keys(rightTot).sort((a, b) => (a === 'その他の款' ? 1 : b === 'その他の款' ? -1 : rightTot[b] - rightTot[a]));
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '収入から財源区分、支出の款へのお金の流れ');
+  const measure = (names) => { const t = svg.append('g'); let m = 0; names.forEach((n) => { const x = t.append('text').attr('class', 'lbl').text(n); m = Math.max(m, x.node().getComputedTextLength()); }); t.remove(); return m; };
+  const withAmt = (ns) => ns.map((n) => n + ' 00.0億円');
+  const mL = Math.min(measure(withAmt(left)) + 10, W * 0.3), mR = Math.min(measure(withAmt(right)) + 10, W * 0.3);
+  const xs = [mL, (mL + W - mR - nodeW) / 2, W - mR - nodeW];
+  const total = d3.sum(links.filter((l) => mids.includes(l.target)), (l) => l.value);
+  const k = (H - pad * (Math.max(left.length, right.length) - 1) - 8) / total;
+  const nodes = {};
+  const place = (names, col, val) => {
+    const used = d3.sum(names, val) * k + pad * (names.length - 1);
+    let y = (H - used) / 2;
+    names.forEach((n) => { const h = Math.max(val(n) * k, 1.5); nodes[n] = {name: n, col, x: xs[col], y, h, value: val(n), outY: y, inY: y}; y += h + pad; });
+  };
+  const sumBy = (key, n) => d3.sum(links.filter((l) => l[key] === n), (l) => l.value);
+  place(left, 0, (n) => sumBy('source', n));
+  place(mids, 1, (n) => sumBy('target', n));
+  place(right, 2, (n) => rightTot[n]);
+  const order = (n) => nodes[n].col * 100 + [left, mids, right][nodes[n].col].indexOf(n);
+  const ls = links.filter((l) => nodes[l.source] && nodes[l.target]);
+  [...ls].sort((a, b) => order(a.source) - order(b.source) || order(a.target) - order(b.target)).forEach((l) => { const s = nodes[l.source]; l.sy = s.outY; s.outY += l.value * k; });
+  [...ls].sort((a, b) => order(a.target) - order(b.target) || order(a.source) - order(b.source)).forEach((l) => { const t = nodes[l.target]; l.ty = t.inY; t.inY += l.value * k; });
+  const fundOf = (l) => (km.FUNDS.includes(l.target) ? l.target : l.source);
+  const sel = km.sel && nodes[km.sel] ? km.sel : null;
+  const on = (l) => !sel || l.source === sel || l.target === sel;
+  const tip = d3.select(el).append('div').attr('class', 'km-tip').style('display', 'none');
+  const showTip = (ev, lines) => {
+    tip.style('display', null).selectAll('div').data(lines).join('div').attr('class', (d, i) => (i === 0 ? 't' : null)).text((d) => d);
+    const [px, py] = d3.pointer(ev, el);
+    const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+    tip.style('left', Math.min(Math.max(px + 12, 0), el.clientWidth - tw - 4) + 'px').style('top', Math.max(py - th - 8, 0) + 'px');
+  };
+  const g = svg.append('g');
+  g.selectAll('path').data(ls).join('path').attr('class', 'link')
+    .attr('d', (l) => { const x0 = nodes[l.source].x + nodeW, x1 = nodes[l.target].x, xm = (x0 + x1) / 2, h = l.value * k;
+      return `M${x0},${l.sy}C${xm},${l.sy} ${xm},${l.ty} ${x1},${l.ty}L${x1},${l.ty + h}C${xm},${l.ty + h} ${xm},${l.sy + h} ${x0},${l.sy + h}Z`; })
+    .style('fill', (l) => km.color(fundOf(l)))
+    .attr('fill-opacity', (l) => (on(l) ? (sel ? 0.6 : 0.38) : 0.06))
+    .style('stroke', (l) => (l.basis === '予算書の数字' ? 'none' : km.color(fundOf(l))))
+    .attr('stroke-dasharray', '3 3').attr('stroke-opacity', (l) => (on(l) ? 0.9 : 0.15)).attr('stroke-width', 1)
+    .on('mousemove', (ev, l) => showTip(ev, [l.source + ' → ' + l.target, km.yen(l.value), l.basis]))
+    .on('mouseleave', () => tip.style('display', 'none'));
+  const nsel = g.selectAll('g.node').data(Object.values(nodes)).join('g').attr('class', 'node')
+    .attr('tabindex', 0).attr('role', 'button').attr('aria-label', (n) => n.name + ' ' + km.yen(n.value))
+    .on('click', (ev, n) => { km.sel = km.sel === n.name ? null : n.name; dash.draw('sankey'); dash.draw('panel'); })
+    .on('keydown', (ev, n) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); km.sel = km.sel === n.name ? null : n.name; dash.draw('sankey'); dash.draw('panel'); } });
+  nsel.append('rect').attr('x', (n) => n.x).attr('y', (n) => n.y).attr('width', nodeW).attr('height', (n) => n.h).attr('rx', 2)
+    .style('fill', (n) => (n.col === 1 ? km.color(n.name) : 'var(--color-fg-muted)'))
+    .attr('opacity', (n) => (!sel || n.name === sel || ls.some((l) => (l.source === sel && l.target === n.name) || (l.target === sel && l.source === n.name)) ? 1 : 0.3));
+  const labelY = (col) => {
+    const ns = Object.values(nodes).filter((n) => n.col === col).map((n) => ({n, y: n.y + n.h / 2, lh: n.h >= 24 ? 28 : 15}));
+    ns.forEach((o) => { o.n.two = o.lh === 28; });
+    const need = (p, c) => (p.lh + c.lh) / 2 + 1;
+    for (let i = 1; i < ns.length; i++) if (ns[i].y - ns[i - 1].y < need(ns[i - 1], ns[i])) ns[i].y = ns[i - 1].y + need(ns[i - 1], ns[i]);
+    const last = ns[ns.length - 1];
+    if (last && last.y > H - last.lh / 2) { last.y = H - last.lh / 2; for (let i = ns.length - 2; i >= 0; i--) if (ns[i + 1].y - ns[i].y < need(ns[i], ns[i + 1])) ns[i].y = ns[i + 1].y - need(ns[i], ns[i + 1]); }
+    ns.forEach((o) => { o.n.ly = o.y; });
+  };
+  [0, 1, 2].forEach(labelY);
+  const lx = (n) => (n.col === 0 ? n.x - 6 : n.x + nodeW + 6);
+  const lab = nsel.append('text').attr('class', (n) => 'lbl' + (n.col === 1 ? ' mid' : ''))
+    .attr('x', lx).attr('text-anchor', (n) => (n.col === 0 ? 'end' : 'start'))
+    .attr('y', (n) => (n.two ? n.ly - 3 : n.ly + 4));
+  lab.append('tspan').text((n) => n.name);
+  lab.append('tspan').attr('class', 'amt').attr('x', (n) => (n.two ? lx(n) : null)).attr('dx', (n) => (n.two ? null : 5)).attr('dy', (n) => (n.two ? 14 : null)).text((n) => km.yen(n.value));
+});
+
+dash.draw('panel', (el) => {
+  const ids = ['exp_kan', 'exp_kou', 'rev_kan', 'rev_kou', 'rev_kikin', 'c_flows'];
+  const ds = Object.fromEntries(ids.map((id) => [id, dash.data(id)]));
+  const loading = ids.some((id) => ds[id].status === 'loading');
+  el.classList.toggle('dash-skeleton', loading);
+  if (ids.some((id) => ds[id].status !== 'ok')) { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const {mk, yen, signed} = km;
+  const [exp, kou, rev, rkou, kikin, flows] = ids.map((id) => ds[id].data);
+  const list = (rows, max) => {
+    const ul = mk('ul', 'km-rows');
+    const top = d3.max(rows, (r) => r.v) || 1;
+    rows.forEach((r) => { const li = mk('li'); li.append(mk('span', 'n', r.n), mk('span', 'a', yen(r.v))); const b = mk('span', 'bar'); b.style.width = Math.max(1, r.v / top * 100) + '%'; if (r.c) b.style.background = r.c; li.append(b); ul.append(li); });
+    return ul;
+  };
+  const diffLine = (a, p) => { const pp = mk('p'); pp.append('前年度 ' + yen(p) + ' から '); pp.append(mk('span', a - p >= 0 ? 'km-up' : 'km-down', signed(a - p) + (p ? '（' + (a - p >= 0 ? '+' : '−') + Math.abs((a - p) / p * 100).toFixed(1) + '%）' : ''))); return pp; };
+  const sel = km.sel;
+  const head = (eyebrow, name, value) => { el.append(mk('div', 'eyebrow', eyebrow), mk('h2', null, name), mk('div', 'big', yen(value))); if (km.DESC[name]) el.append(mk('p', null, km.DESC[name])); };
+  if (!sel) {
+    head('全体', '一般会計 当初予算', d3.sum(exp, (r) => Number(r.amount)));
+    el.append(mk('p', 'km-note', '図の四角（収入・財源・款）を押すと、ここに内訳が出ます。'));
+    el.append(mk('h3', null, '金額の大きい款'));
+    el.append(list(exp.slice().sort((a, b) => b.amount - a.amount).slice(0, 10).map((p) => ({n: p.kan, v: Number(p.amount)}))));
+    return;
+  }
+  const er = exp.filter((r) => r.group === sel);
+  const rr = rev.filter((r) => r.group === sel);
+  if (er.length) {
+    const a = d3.sum(er, (r) => Number(r.amount)), p = d3.sum(er, (r) => Number(r.prev));
+    head('支出（目的別の款）', sel, a);
+    el.append(diffLine(a, p));
+    el.append(mk('h3', null, 'どんなお金で払うか'));
+    const parts = [['ippan', km.G], ['kenkoku', km.K], ['chihousai', km.D], ['sonota', km.O]].map(([f, n]) => ({n, v: d3.sum(er, (r) => Number(r[f])), c: km.color(n)})).filter((x) => x.v > 0);
+    const st = mk('div', 'km-stack');
+    parts.forEach((x) => { const s = mk('span'); s.style.width = (x.v / a * 100) + '%'; s.style.background = x.c; st.append(s); });
+    el.append(st, list(parts));
+    if (er.length > 1) { el.append(mk('h3', null, 'まとめた款')); el.append(list(er.map((r) => ({n: r.kan, v: Number(r.amount)})))); }
+    const ks = er.map((r) => r.kan);
+    const kk = kou.filter((r) => ks.includes(r.kan));
+    if (kk.length > 1) { el.append(mk('h3', null, '項ごとの内訳')); el.append(list(kk.map((r) => ({n: r.kou, v: Number(r.amount)})).sort((x, y) => y.v - x.v))); }
+  } else if (rr.length) {
+    const a = d3.sum(rr, (r) => Number(r.amount)), p = d3.sum(rr, (r) => Number(r.prev));
+    head('収入（歳入）', sel, a);
+    el.append(diffLine(a, p));
+    if (rr.length > 1) { el.append(mk('h3', null, '内訳')); el.append(list(rr.filter((r) => Number(r.amount) > 0).map((r) => ({n: r.kan, v: Number(r.amount)})).sort((x, y) => y.v - x.v))); }
+    else if (sel === '基金の取り崩しなど') { el.append(mk('h3', null, '取り崩す基金など')); el.append(list(kikin.filter((r) => Number(r.amount) > 0).map((r) => ({n: r.fund, v: Number(r.amount)})))); }
+    else { const kk = rkou.filter((r) => r.kan === rr[0].kan); if (kk.length > 1) { el.append(mk('h3', null, '内訳（項）')); el.append(list(kk.map((r) => ({n: r.kou, v: Number(r.amount)})).sort((x, y) => y.v - x.v))); } }
+    el.append(mk('h3', null, 'どの財源になるか'));
+    el.append(list(flows.filter((l) => l.source === sel).map((l) => ({n: l.target + (l.basis === '予算書の数字' ? '' : '（推計）'), v: Number(l.value), c: km.color(l.target)}))));
+  } else {
+    const ins = flows.filter((l) => l.target === sel), outs = flows.filter((l) => l.source === sel);
+    head('財源の区分', sel, d3.sum(ins, (l) => Number(l.value)));
+    el.append(mk('h3', null, 'どこから来るか'));
+    el.append(list(ins.map((l) => ({n: l.source + (l.basis === '予算書の数字' ? '' : '（推計）'), v: Number(l.value), c: km.color(sel)})).sort((x, y) => y.v - x.v)));
+    el.append(mk('h3', null, 'どの分野に使われるか'));
+    el.append(list(outs.map((l) => ({n: l.target, v: Number(l.value), c: km.color(sel)})).sort((x, y) => y.v - x.v)));
+  }
+});
+
+const drawDiff = (side) => (el) => {
+  const d = dash.data('c_diff');
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const rows = d.data.filter((r) => r.side === side && Number(r.diff_oku) !== 0).sort((a, b) => b.diff_oku - a.diff_oku);
+  const W = Math.max(el.clientWidth || 0, 300), rh = 26, H = rows.length * rh + 10;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+  const t = svg.append('g'); let lw = 0;
+  rows.forEach((r) => { lw = Math.max(lw, t.append('text').text(r.name).node().getComputedTextLength()); }); t.remove();
+  lw = Math.min(lw + 10, W * 0.45);
+  const vw = 64;
+  const ext = d3.max(rows, (r) => Math.abs(r.diff_oku)) || 1;
+  const x = d3.scaleLinear([-ext, ext], [lw + vw, W - vw]);
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--cds-chart-axis)');
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * rh + 5})`);
+  g.append('text').attr('x', 0).attr('y', rh / 2).attr('dy', '0.35em').text((r) => r.name);
+  g.append('rect').attr('x', (r) => Math.min(x(0), x(r.diff_oku))).attr('y', 5).attr('height', rh - 10).attr('width', (r) => Math.max(1, Math.abs(x(r.diff_oku) - x(0)))).attr('rx', 2)
+    .style('fill', (r) => (r.diff_oku >= 0 ? dash.colors[0] : 'var(--cds-chart-muted)'));
+  g.append('text').attr('class', 'muted').attr('y', rh / 2).attr('dy', '0.35em')
+    .attr('x', (r) => (r.diff_oku >= 0 ? x(r.diff_oku) + 4 : x(r.diff_oku) - 4)).attr('text-anchor', (r) => (r.diff_oku >= 0 ? 'start' : 'end'))
+    .text((r) => (r.diff_oku > 0 ? '+' : '−') + Math.abs(r.diff_oku).toFixed(1));
+};
+dash.draw('diff-exp', drawDiff('歳出'));
+dash.draw('diff-rev', drawDiff('歳入'));
+}
+</script>
+<script>{
+const km=window.km;
+dash.draw('checks', (el) => {
+  const X = window.KM_CHECKS;
+  if (!X) { el.textContent = '—'; return; }
+  el.textContent = '';
+  const ok = X.checks.filter((c) => c.ok).length;
+  el.append(km.mk('p', null, `データを作ったあと、次の${X.checks.length}項目を検算しています（${ok}項目が一致）。検算のプログラムは tools/check.py です。`));
+  let g = null, ul;
+  X.checks.forEach((c) => {
+    if (c.group !== g) { g = c.group; el.append(km.mk('h3', null, g)); ul = km.mk('ul'); el.append(ul); }
+    const li = km.mk('li');
+    li.append(km.mk('b', c.ok ? 'km-up' : 'km-down', c.ok ? '一致' : '不一致'), '　' + c.label + '（' + c.detail + '）');
+    ul.append(li);
+  });
+});
+}
+</script>
+<script>{
+/* わたしの税金：給与収入から市民税（個人市民税）を概算し、令和8年度当初予算の一般財源の配分で按分する。
+   計算は仙台市「個人市県民税について」「個人市県民税の税額控除について」に沿う。
+   政令指定都市のため所得割は市民税8％・県民税2％、調整控除は市民税分4％（県民税分1％）。
+   均等割の非課税基準は1級地（35万円×人数＋…）。県民税・森林環境税は計算に入れない。 */
+const km = window.km;
+const DESC = {
+  '健康福祉費': '福祉・子育て・高齢者・保健', '教育費': '学校・給食・図書館・市民センター',
+  '総務費': '市役所の運営・企画・税・選挙', '市民費': '区役所・市民活動・戸籍',
+  '公債費': '借金の返済', '土木費': '道路・公園・住宅・下水道',
+  '経済費': '商工業・観光・農林業', '環境費': 'ごみ処理・環境・脱炭素',
+  '消防費': '消防・救急・防災', '諸支出金': '公営企業への支出など', '議会費': '市議会',
+};
+const MAIN = ['健康福祉費', '教育費', '総務費', '市民費', '公債費', '土木費', '経済費', '環境費', '消防費', '諸支出金', '議会費'];
+const floorTo = (v, u) => Math.floor(v / u) * u;
+const yen = (v) => Math.round(v).toLocaleString('ja-JP');
+
+// 給与所得（令和8年度＝令和7年分の収入。190万円以下は最低保障65万円）
+function kyuyoShotoku(s) {
+  if (s <= 1900000) return Math.max(0, s - 650000);
+  if (s < 6600000) { const a = floorTo(s / 4, 1000); return s <= 3600000 ? a * 2.8 - 80000 : a * 3.2 - 440000; }
+  if (s <= 8500000) return Math.floor(s * 0.9 - 1100000);
+  return s - 1950000;
+}
+
+function calc(i) {
+  const shotoku = kyuyoShotoku(i.income);
+  const steps = [['給与所得', shotoku]];
+  // 所得控除（市民税・県民税）
+  const kiso = shotoku <= 24000000 ? 430000 : shotoku <= 24500000 ? 290000 : shotoku <= 25000000 ? 150000 : 0;
+  let haigu = 0, haiguDiff = 0;
+  if (i.spouse !== 'none') {
+    const old = i.spouse === 'old';
+    if (shotoku <= 9000000) { haigu = old ? 380000 : 330000; haiguDiff = old ? 100000 : 50000; }
+    else if (shotoku <= 9500000) { haigu = old ? 260000 : 220000; haiguDiff = old ? 60000 : 40000; }
+    else if (shotoku <= 10000000) { haigu = old ? 130000 : 110000; haiguDiff = old ? 30000 : 20000; }
+  }
+  const fuyo = i.ippan * 330000 + i.tokutei * 450000 + i.rojin * 380000 + i.doukyo * 450000;
+  const fuyoDiff = i.ippan * 50000 + i.tokutei * 180000 + i.rojin * 100000 + i.doukyo * 130000;
+  const kojo = i.shaho + i.other + kiso + haigu + fuyo;
+  steps.push(['社会保険料控除', -i.shaho]);
+  if (i.other) steps.push(['そのほかの所得控除', -i.other]);
+  steps.push(['基礎控除', -kiso]);
+  if (haigu) steps.push(['配偶者控除', -haigu]);
+  if (fuyo) steps.push(['扶養控除', -fuyo]);
+  const kazei = Math.max(0, floorTo(shotoku - kojo, 1000));
+  steps.push(['課税所得（千円未満切り捨て）', kazei]);
+  // 所得割（市民税8％。政令指定都市のため県民税は2％）と調整控除（市民税分4％、県民税分1％で合計5％）
+  let wari = kazei * 0.08;
+  steps.push(['所得割（課税所得×8％）', Math.floor(wari)]);
+  const diff = 50000 + haiguDiff + fuyoDiff;
+  let chosei = 0;
+  if (kazei > 0 && shotoku <= 25000000) {
+    chosei = kazei <= 2000000 ? Math.min(diff, kazei) * 0.04 : Math.max((diff - (kazei - 2000000)) * 0.04, 2000);
+  }
+  if (chosei) steps.push(['調整控除（市民税分）', -Math.floor(chosei)]);
+  wari = Math.max(0, Math.floor(wari - chosei));
+  // 非課税の判定（扶養の人数には16歳未満も含む）
+  const n = (i.spouse !== 'none' ? 1 : 0) + i.young + i.ippan + i.tokutei + i.rojin + i.doukyo;
+  const noWari = shotoku <= 350000 * (1 + n) + 100000 + (n ? 320000 : 0);
+  const noKinto = shotoku <= 350000 * (1 + n) + 100000 + (n ? 210000 : 0);
+  if (noWari) wari = 0;
+  const kinto = noKinto ? 0 : 3000;
+  steps.push(['所得割（調整控除後）', wari]);
+  steps.push(['均等割', kinto]);
+  const total = floorTo(wari + kinto, 100);
+  return {total, wari, kinto, noWari, noKinto, steps};
+}
+
+const PRESETS = [
+  ['300万円・単身', {income: 300, spouse: 'none', young: 0, ippan: 0, tokutei: 0, rojin: 0, doukyo: 0}],
+  ['400万円・単身', {income: 400, spouse: 'none', young: 0, ippan: 0, tokutei: 0, rojin: 0, doukyo: 0}],
+  ['500万円・配偶者と小学生2人', {income: 500, spouse: 'yes', young: 2, ippan: 0, tokutei: 0, rojin: 0, doukyo: 0}],
+  ['700万円・配偶者と高校生・大学生', {income: 700, spouse: 'yes', young: 0, ippan: 1, tokutei: 1, rojin: 0, doukyo: 0}],
+];
+const st = {income: 400, shaho: null, other: 0, spouse: 'none', young: 0, ippan: 0, tokutei: 0, rojin: 0, doukyo: 0};
+
+function form(onChange) {
+  const f = km.mk('form', 'km-card km-form');
+  f.addEventListener('submit', (e) => e.preventDefault());
+  f.append(km.mk('h2', null, '条件を入れる'));
+  const pre = km.mk('div', 'km-presets');
+  pre.append(km.mk('span', 'lbl', '例から選ぶ（年収）'));
+  PRESETS.forEach(([t, v]) => { const b = km.mk('button', 'km-btn', t); b.type = 'button'; b.addEventListener('click', () => { Object.assign(st, v, {shaho: null, other: 0}); onChange(true); }); pre.append(b); });
+  f.append(pre);
+  const num = (label, key, unit, hint, ph) => {
+    const l = km.mk('label', null, label);
+    const w = km.mk('div', 'unit');
+    const inp = km.mk('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.step = 'any'; inp.dataset.key = key;
+    if (ph) inp.placeholder = ph;
+    const v = st[key]; inp.value = v == null ? '' : v;
+    inp.addEventListener('input', () => { const x = inp.value === '' ? null : Number(inp.value); st[key] = key === 'income' ? (x || 0) : x; onChange(false); });
+    w.append(inp, km.mk('span', null, unit)); l.append(w);
+    if (hint) l.append(km.mk('span', 'hint', hint));
+    return l;
+  };
+  f.append(num('給与の年収（税込み・額面）', 'income', '万円', '令和7年1〜12月の給与の合計。源泉徴収票の「支払金額」。'));
+  f.append(num('社会保険料', 'shaho', '万円', '空欄なら年収の15％で概算。源泉徴収票の「社会保険料等の金額」を入れると正確になります。', '自動'));
+  f.append(num('そのほかの所得控除', 'other', '万円', '生命保険料控除・地震保険料控除など（住民税の額）。わからなければ0。'));
+  const sp = km.mk('label', null, '配偶者');
+  const sel = km.mk('select'); [['none', 'いない／収入がある（123万円超）'], ['yes', 'いる・収入が少ない（70歳未満）'], ['old', 'いる・収入が少ない（70歳以上）']].forEach(([v, t]) => { const o = km.mk('option', null, t); o.value = v; sel.append(o); });
+  sel.value = st.spouse; sel.addEventListener('change', () => { st.spouse = sel.value; onChange(false); });
+  sp.append(sel, km.mk('span', 'hint', '配偶者控除の対象（令和7年の給与収入123万円以下）かどうか。'));
+  f.append(sp);
+  const fs = km.mk('fieldset'); fs.append(km.mk('legend', null, '扶養している家族（収入が少ない人）'));
+  [['young', '16歳未満の子'], ['ippan', '16〜18歳、23〜69歳'], ['tokutei', '19〜22歳'], ['doukyo', '70歳以上・同居の親'], ['rojin', '70歳以上・それ以外']].forEach(([k, t]) => {
+    const r = km.mk('label', 'row'); r.append(km.mk('span', null, t));
+    const s = km.mk('select'); for (let n = 0; n <= 6; n++) { const o = km.mk('option', null, n + '人'); o.value = n; s.append(o); }
+    s.value = st[k]; s.addEventListener('change', () => { st[k] = Number(s.value); onChange(false); });
+    r.append(s); fs.append(r);
+  });
+  fs.append(km.mk('span', 'hint', '年齢は令和7年12月31日時点。16歳未満の子は控除がありませんが、税がかかるかどうかの判定に使います。'));
+  f.append(fs);
+  return f;
+}
+
+function result(box, kan) {
+  box.textContent = '';
+  const inc = Math.round(st.income * 10000);
+  const shaho = st.shaho == null ? Math.round(inc * 0.15) : Math.round(st.shaho * 10000);
+  const r = calc({income: inc, shaho, other: Math.round((st.other || 0) * 10000), spouse: st.spouse, young: st.young, ippan: st.ippan, tokutei: st.tokutei, rojin: st.rojin, doukyo: st.doukyo});
+  const top = km.mk('div', 'total');
+  top.append(km.mk('div', 'k', '仙台市に納める市民税（年額の目安）'));
+  const v = km.mk('div', 'v', yen(r.total)); v.append(km.mk('small', null, '円')); top.append(v);
+  box.append(top);
+  let sub = `月あたり約${yen(r.total / 12)}円。`;
+  if (r.noKinto) sub += 'この条件では、市民税・県民税・森林環境税のいずれもかからない見込みです。';
+  else {
+    if (r.noWari || r.wari === 0) sub += 'この条件では、所得割はかからず、均等割だけの見込みです。';
+    sub += ' 県民税（所得割2％・均等割2,200円。均等割にはみやぎ環境税1,200円が含まれます）と森林環境税1,000円（国の税）は、別にかかります（この計算には入れていません）。';
+  }
+  box.append(km.mk('p', 'sub', sub));
+  if (r.total > 0) {
+    box.append(km.mk('h3', null, 'そのうち…'));
+    const ippanTotal = kan.reduce((a, k) => a + k.ippan, 0);
+    const rows = MAIN.map((n) => { const k = kan.find((x) => x.kan === n); return {n, a: k ? r.total * k.ippan / ippanTotal : 0}; }).sort((a, b) => b.a - a.a);
+    const show = rows.slice(0, 7), rest = rows.slice(7);
+    const restAmt = r.total - show.reduce((a, x) => a + Math.round(x.a / 100) * 100, 0);
+    const max = show[0].a;
+    const ul = km.mk('ul', 'km-zbar');
+    show.forEach((x) => {
+      const li = km.mk('li'); const line = km.mk('div', 'line');
+      const n = km.mk('span', 'n', x.n); n.append(km.mk('small', null, DESC[x.n] || '')); line.append(n);
+      const a = km.mk('span', 'a', yen(Math.round(x.a / 100) * 100)); a.append(km.mk('small', null, '円')); line.append(a);
+      li.append(line);
+      const tr = km.mk('div', 'track'); const fl = km.mk('div', 'fill'); fl.style.width = (x.a / max * 100).toFixed(1) + '%'; tr.append(fl); li.append(tr);
+      ul.append(li);
+    });
+    box.append(ul);
+    box.append(km.mk('p', 'km-zrest', `ほか ${rest.map((x) => x.n.replace('費', '')).join('・')}・災害復旧・予備費など ${yen(Math.max(0, restAmt))}円`));
+  }
+  const det = km.mk('details', 'km-zsteps');
+  det.append(km.mk('summary', null, '計算の内訳を見る'));
+  const tb = km.mk('table');
+  r.steps.forEach(([t, a]) => { const tr = km.mk('tr'); tr.append(km.mk('td', null, t), km.mk('td', null, (a < 0 ? '−' : '') + yen(Math.abs(a)) + '円')); tb.append(tr); });
+  const tr = km.mk('tr'); tr.append(km.mk('td', null, '市民税（百円未満切り捨て）'), km.mk('td', null, yen(r.total) + '円')); tb.append(tr);
+  det.append(tb);
+  det.append(km.mk('p', 'km-note', `社会保険料は${st.shaho == null ? '年収の15％で概算した' : '入力した'} ${yen(shaho)}円で計算。給与所得は、令和8年度の改正後の給与所得控除（190万円以下は65万円）で計算しています。`));
+  box.append(det);
+  box.append(km.mk('p', 'km-note', '使い道は、市民税を令和8年度一般会計当初予算の「一般財源（使い道が決まっていないお金）」の款ごとの配分の割合で分けた目安です。市民税は一般財源の一部で、特定の事業にひも付いているわけではありません。'));
+}
+
+dash.draw('zeikin', (el) => {
+  const kan = dash.data('exp_kan').data;
+  el.textContent = '';
+  const res = km.mk('div', 'km-card km-zres');
+  const redraw = (full) => { if (full) dash.draw('zeikin'); else result(res, kan); };
+  el.append(form(redraw), res);
+  result(res, kan);
+});
+}</script>
+<footer class="km-foot"><div>このページは仙台市の公式サイトではありません。数字の出典は仙台市「令和8年度予算説明書」ほか（「説明と出典」タブ参照）。原作：山田ゆうじ「まるっと予算ナビ@小諸」（<a href="https://github.com/thunder-19900512/komoro-budget" target="_blank" rel="noopener">github.com/thunder-19900512/komoro-budget</a>、MITライセンス）をもとに作り替えた最小版です。</div></footer>
+</div>
+<script>
+(function () {
+  const show = window.km.showTab;
+  window.km.showTab = (name) => { show(name); dash.drawAll(); };
+  dash.drawAll();
+  let w = window.innerWidth, t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth !== w) { w = window.innerWidth; dash.drawAll(); } }, 150); });
+})();
+</script>
+</body>
+</html>
